@@ -29,6 +29,7 @@ import kotlinx.collections.immutable.toPersistentList
  *  message (not threaded).
  * @property active A flag indicating whether the message is currently active. Defaults to `false`.
  *  **NOTE:** Only available when Home Screen is on Split mode.
+ * @property category The smart inbox group the message belongs to.
  */
 @Immutable
 data class MessageItemUi(
@@ -48,7 +49,15 @@ data class MessageItemUi(
     val selected: Boolean,
     val threadCount: Int = 0,
     val active: Boolean = false,
+    val category: Category = Category.Personal,
 ) {
+    /** Smart inbox group of a message. */
+    enum class Category {
+        Personal,
+        Notification,
+        Newsletter,
+    }
+
     /**
      * Represents the visual and interactive state of a `MessageItem`.
      *

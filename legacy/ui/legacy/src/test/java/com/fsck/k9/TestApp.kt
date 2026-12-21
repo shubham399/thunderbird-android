@@ -14,6 +14,8 @@ import net.thunderbird.components.core.logging.LogLevelProvider
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.logging.LoggingControl
 import net.thunderbird.components.core.logging.testing.TestLogger
+import net.thunderbird.core.featureflag.FeatureFlagProvider
+import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.core.logging.DebugLogConfigurator
 import net.thunderbird.core.preference.storage.StoragePersister
 import net.thunderbird.feature.mail.message.reader.api.css.CssClassNameProvider
@@ -46,6 +48,7 @@ class TestApp : Application() {
 }
 
 val testModule = module {
+    single<FeatureFlagProvider> { FeatureFlagProvider { FeatureFlagResult.Disabled } }
     single<Logger> { TestApp.logger }
     single<LogLevelProvider> { LogLevelProvider { LogLevel.DEBUG } }
     single<Logger>(named("syncDebug")) { TestApp.logger }

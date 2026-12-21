@@ -5,6 +5,7 @@ import app.k9mail.legacy.mailstore.MessageDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.MessageCategory
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.mailstore.LockableDatabase
 import net.thunderbird.feature.account.AccountId
@@ -45,7 +46,8 @@ SELECT
   answered,
   forwarded,
   attachment_count,
-  root
+  root,
+  category
 FROM messages
 JOIN threads ON (threads.message_id = messages.id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -102,7 +104,8 @@ SELECT
   aggregated.forwarded AS forwarded,
   aggregated.attachment_count AS attachment_count,
   root,
-  aggregated.thread_count AS thread_count
+  aggregated.thread_count AS thread_count,
+  messages.category AS category
 FROM (
   SELECT
     threads.root AS thread_root,
@@ -174,7 +177,8 @@ SELECT
   answered,
   forwarded,
   attachment_count,
-  root
+  root,
+  category
 FROM threads
 JOIN messages ON (messages.id = threads.message_id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -245,6 +249,11 @@ private class CursorMessageAccessor(
         get() = cursor.getLong(16)
     override val threadCount: Int
         get() = if (includesThreadCount) cursor.getInt(17) else 0
+    override val category: MessageCategory
+        get() {
+            val value = cursor.getString(cursor.getColumnIndexOrThrow("category"))
+            return MessageCategory.entries.firstOrNull { it.name == value } ?: MessageCategory.PERSONAL
+        }
 }
 
 private val AGGREGATED_MESSAGES_COLUMNS = arrayOf(

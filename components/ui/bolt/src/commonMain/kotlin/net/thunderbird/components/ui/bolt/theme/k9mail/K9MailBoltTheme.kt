@@ -8,7 +8,6 @@ import net.thunderbird.components.ui.bolt.theme.ThemeConfig
 import net.thunderbird.components.ui.bolt.theme.ThemeImageVariants
 import net.thunderbird.components.ui.bolt.theme.ThemeImages
 import net.thunderbird.components.ui.bolt.theme.default.defaultThemeElevations
-import net.thunderbird.components.ui.bolt.theme.default.defaultThemeShapes
 import net.thunderbird.components.ui.bolt.theme.default.defaultThemeSizes
 import net.thunderbird.components.ui.bolt.theme.default.defaultThemeSpacings
 import net.thunderbird.components.ui.bolt.theme.default.defaultTypography
@@ -36,7 +35,7 @@ fun K9MailBoltTheme(
         ),
         sizes = defaultThemeSizes,
         spacings = defaultThemeSpacings,
-        shapes = defaultThemeShapes,
+        shapes = k9ThemeShapes,
         typography = defaultTypography,
     )
 

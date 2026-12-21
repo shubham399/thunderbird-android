@@ -23,6 +23,8 @@ import net.thunderbird.core.android.common.provider.NotificationIconResourceProv
 import net.thunderbird.core.android.preferences.TestStoragePersister
 import net.thunderbird.core.common.appConfig.PlatformConfigProvider
 import net.thunderbird.core.common.inject.factoryListOf
+import net.thunderbird.core.featureflag.FeatureFlagProvider
+import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.core.logging.DebugLogConfigurator
 import net.thunderbird.core.preference.storage.StoragePersister
 import net.thunderbird.feature.account.avatar.AvatarImageRepository
@@ -62,6 +64,7 @@ class TestApp : Application() {
 }
 
 val testModule = module {
+    single<FeatureFlagProvider> { FeatureFlagProvider { FeatureFlagResult.Disabled } }
     single<Logger> { TestApp.logger }
     single<LogLevelProvider> { LogLevelProvider { LogLevel.DEBUG } }
     single<Logger>(named("syncDebug")) { TestApp.logger }

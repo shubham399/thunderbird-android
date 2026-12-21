@@ -4,12 +4,14 @@ import net.thunderbird.core.common.inject.getList
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
+import net.thunderbird.feature.mail.message.list.focus.FocusModeManager
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.BuildSwipeActions
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.CreateArchiveFolder
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.GetAccountFolders
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.GetMessageListPreferences
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.GetSortCriteriaPerAccount
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.SetArchiveFolder
+import net.thunderbird.feature.mail.message.list.internal.focus.DefaultFocusModeManager
 import net.thunderbird.feature.mail.message.list.internal.ui.MessageListScreenRenderer
 import net.thunderbird.feature.mail.message.list.internal.ui.MessageListViewModel
 import net.thunderbird.feature.mail.message.list.internal.ui.dialog.DefaultSetupArchiveFolderDialogFragmentFactory
@@ -62,6 +64,7 @@ val featureMailMessageListDiModule = module {
         GetMessageListPreferences(
             displayPreferenceManager = get(),
             interactionPreferenceManager = get(),
+            featureFlagProvider = get(),
         )
     }
     factory<DomainContract.UseCase.GetSortCriteriaPerAccount> {
@@ -91,5 +94,6 @@ val featureMailMessageListDiModule = module {
         )
     }
     single<LocalMessageUidPrefixProvider> { DefaultLocalMessageUidPrefixProvider() }
+    single<FocusModeManager> { DefaultFocusModeManager(storageProvider = get()) }
     factory<MessageListContract.MessageListScreenRenderer> { MessageListScreenRenderer() }
 }

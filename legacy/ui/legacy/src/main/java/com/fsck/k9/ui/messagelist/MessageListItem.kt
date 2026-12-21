@@ -3,6 +3,7 @@ package com.fsck.k9.ui.messagelist
 import androidx.annotation.ColorInt
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.MessageCategory
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
@@ -31,6 +32,7 @@ data class MessageListItem(
     val threadRoot: Long,
     @get:ColorInt
     val contactColor: Int,
+    val category: MessageCategory = MessageCategory.PERSONAL,
 ) {
     val messageReference: MessageReference
         get() = MessageReference(account.id, folderId, messageUid)

@@ -8,6 +8,7 @@ import com.fsck.k9.mail.Address
 import com.fsck.k9.mail.Body
 import com.fsck.k9.mail.BoundaryGenerator
 import com.fsck.k9.mail.Message
+import com.fsck.k9.mail.MessageCategoryClassifier
 import com.fsck.k9.mail.Message.RecipientType
 import com.fsck.k9.mail.MessageDownloadState
 import com.fsck.k9.mail.Multipart
@@ -414,6 +415,7 @@ internal class SaveMessageOperations(
             put("message_id", message.messageId)
             put("mime_type", message.mimeType)
             put("encryption_type", messageData.encryptionType)
+            put("category", MessageCategoryClassifier.classify(message::getHeader, message.from).name)
 
             val previewResult = messageData.previewResult
             put("preview_type", previewResult.previewType.toDatabaseValue())

@@ -78,6 +78,11 @@
       "key": "k9_spark_style_defaults",
       "default": false,
       "description": "K-9 defaults: swipe left to archive, swipe right to toggle read, and the bundled notification tone."
+    },
+    {
+      "key": "smart_inbox",
+      "default": false,
+      "description": "Groups the inbox into personal mail, notifications and newsletters, with focus mode."
     }
   ],
   "overrides": {
@@ -102,11 +107,15 @@
         "use_notification_sender_for_system_notifications": true,
         "message_view_action_export_eml": true,
         "pgp_sign_inline_by_default": true,
-        "k9_spark_style_defaults": true
+        "k9_spark_style_defaults": true,
+        "smart_inbox": true,
+        "enable_message_list_new_state": true
       },
       "release": {
         "pgp_sign_inline_by_default": true,
-        "k9_spark_style_defaults": true
+        "k9_spark_style_defaults": true,
+        "smart_inbox": true,
+        "enable_message_list_new_state": true
       }
     }
   }

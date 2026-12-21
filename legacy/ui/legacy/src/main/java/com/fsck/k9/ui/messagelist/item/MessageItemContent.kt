@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist.item
 
+import com.fsck.k9.mail.MessageCategory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -146,6 +147,11 @@ internal fun MessageListItem.toMessageItemUi(
     selected = isSelected,
     threadCount = threadCount,
     active = isActive,
+    category = when (category) {
+        MessageCategory.PERSONAL -> MessageItemUi.Category.Personal
+        MessageCategory.NOTIFICATION -> MessageItemUi.Category.Notification
+        MessageCategory.NEWSLETTER -> MessageItemUi.Category.Newsletter
+    },
 )
 
 internal fun MessageListItem.buildSenderStyles(): ImmutableList<ComposedAddressStyle> = buildList {

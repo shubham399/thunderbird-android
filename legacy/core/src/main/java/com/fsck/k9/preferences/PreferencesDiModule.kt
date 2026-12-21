@@ -76,6 +76,9 @@ internal val preferencesDiModule = module {
             logger = get(),
             storageProvider = get(),
             preferenceChangeBroker = get(),
+            // Spark-style rows put the sender first.
+            defaultSenderAboveSubject = get<FeatureFlagProvider>()
+                .provide(GeneratedFeatureFlagKey.K9_SPARK_STYLE_DEFAULTS).isEnabled(),
         )
     }
     single<DisplayVisualSettingsPreferenceManager> {

@@ -58,7 +58,7 @@ internal class MoveMessageOperations(
                 "subject", "date", "flags", "sender_list", "to_list", "cc_list", "bcc_list", "reply_to_list",
                 "attachment_count", "internal_date", "message_id", "preview_type", "preview", "mime_type",
                 "normalized_subject_hash", "read", "flagged", "answered", "forwarded", "message_part_id",
-                "encryption_type",
+                "encryption_type", "category",
             ),
             "id = ?",
             arrayOf(messageId.toString()),
@@ -96,6 +96,7 @@ internal class MoveMessageOperations(
                 put("forwarded", cursor.getIntOrNull("forwarded"))
                 put("message_part_id", cursor.getLongOrNull("message_part_id"))
                 put("encryption_type", cursor.getStringOrNull("encryption_type"))
+                put("category", cursor.getStringOrNull("category"))
                 put("account_id", accountId.toString())
             }
         }
@@ -133,6 +134,7 @@ internal class MoveMessageOperations(
             putNull("forwarded")
             putNull("message_part_id")
             putNull("encryption_type")
+            putNull("category")
         }
 
         database.update("messages", contentValues, "id = ?", arrayOf(messageId.toString()))
