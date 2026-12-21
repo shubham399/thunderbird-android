@@ -75,7 +75,7 @@ internal fun MessageListScope.MessageList(
     val focusUntil = focusModeManager?.focusUntil?.collectAsState()?.value ?: 0L
     val isFocusActive = isSmartInbox && rememberIsFocusActive(focusUntil)
     var expandedCategories by rememberSaveable(state.metadata.folder?.id) {
-        mutableStateOf(emptySet<MessageItemUi.Category>())
+        mutableStateOf(emptySet<String>())
     }
 
     val entries = remember(state.messages, isSmartInbox, isFocusActive, expandedCategories) {
@@ -110,7 +110,7 @@ internal fun MessageListScope.MessageList(
 
                 is SmartInboxEntry.Section -> SmartInboxSectionHeader(
                     section = entry,
-                    onToggle = { expandedCategories = expandedCategories.toggle(entry.category) },
+                    onToggle = { expandedCategories = expandedCategories.toggle(entry.id) },
                     modifier = Modifier.animateItem(),
                 )
 
@@ -139,7 +139,7 @@ private fun listEntries(
     messages: List<MessageItemUi>,
     isSmartInbox: Boolean,
     isFocusActive: Boolean,
-    expandedCategories: Set<MessageItemUi.Category>,
+    expandedCategories: Set<String>,
 ): ImmutableList<SmartInboxEntry> = if (isSmartInbox) {
     buildSmartInboxEntries(messages, isFocusActive, expandedCategories)
 } else {

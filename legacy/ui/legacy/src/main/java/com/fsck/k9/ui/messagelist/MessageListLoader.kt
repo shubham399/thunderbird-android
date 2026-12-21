@@ -1,5 +1,8 @@
 package com.fsck.k9.ui.messagelist
 
+import com.fsck.k9.mail.MessageCategory
+import net.thunderbird.feature.mail.message.list.ui.state.MessageItemUi
+import net.thunderbird.feature.mail.message.list.filter.SenderCategoryRepository
 import app.k9mail.legacy.mailstore.MessageListRepository
 import com.fsck.k9.contacts.ContactLetterBitmapCreator
 import com.fsck.k9.helper.MessageHelper
@@ -40,6 +43,7 @@ class MessageListLoader(
     private val featureFlagProvider: FeatureFlagProvider,
     private val contactLetterBitmapCreator: ContactLetterBitmapCreator,
     private val logger: Logger,
+    private val senderCategoryRepository: SenderCategoryRepository? = null,
 ) {
 
     fun getMessageList(config: MessageListConfig): MessageListInfo {
@@ -121,6 +125,8 @@ class MessageListLoader(
                 featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_COMPOSE_FOR_MESSAGE_LIST_ITEMS).isEnabled() ||
                     featureFlagProvider.provide(GeneratedFeatureFlagKey.ENABLE_MESSAGE_LIST_NEW_STATE).isEnabled()
             },
+            senderCategories = senderCategoryRepository?.rules?.value.orEmpty()
+                .mapValues { (_, category) -> category.toMessageCategory() },
         )
 
         return when {
@@ -299,3 +305,9 @@ data class MessageListInfo(
     val hasUnsyncedFolders: Boolean,
     val hasRemoteFolders: Boolean,
 )
+
+private fun MessageItemUi.Category.toMessageCategory(): MessageCategory = when (this) {
+    MessageItemUi.Category.Personal -> MessageCategory.PERSONAL
+    MessageItemUi.Category.Notification -> MessageCategory.NOTIFICATION
+    MessageItemUi.Category.Newsletter -> MessageCategory.NEWSLETTER
+}

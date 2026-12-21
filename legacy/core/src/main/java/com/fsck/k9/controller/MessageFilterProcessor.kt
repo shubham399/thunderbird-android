@@ -120,17 +120,20 @@ class MessageFilterProcessor(
     private fun Cursor.string(column: String): String? = getString(getColumnIndexOrThrow(column))
 
     private fun Cursor.toFilterInput(): FilterInput {
-        val category = string("category") ?: MessageCategory.PERSONAL.name
+        val category = string("user_category") ?: string("category") ?: MessageCategory.PERSONAL.name
         return FilterInput(
             senders = Address.unpack(string("sender_list")).flatMap { listOfNotNull(it.address, it.personal) },
             recipients = (Address.unpack(string("to_list")) + Address.unpack(string("cc_list")))
                 .mapNotNull { it.address },
             subject = string("subject"),
-            tags = MessageTagger.decode(string("tags")).map { it.name }.toSet() + category,
+            tags = MessageTagger.decode(string("user_tags") ?: string("tags")).map { it.name }.toSet() + category,
         )
     }
 
     private companion object {
-        val COLUMNS = arrayOf("id", "uid", "sender_list", "to_list", "cc_list", "subject", "category", "tags", "labels")
+        val COLUMNS = arrayOf(
+            "id", "uid", "sender_list", "to_list", "cc_list", "subject", "category", "tags", "labels",
+            "user_category", "user_tags",
+        )
     }
 }

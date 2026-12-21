@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import kotlin.test.Test
+import kotlinx.collections.immutable.persistentListOf
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.message.list.ui.state.Account
 import net.thunderbird.feature.mail.message.list.ui.state.ComposedAddressUi
@@ -19,7 +20,7 @@ class SmartInboxEntriesTest {
     @Test
     fun `should list personal mail first and collapse the other groups`() {
         // Act
-        val result = buildSmartInboxEntries(messages, isFocusActive = false, expandedCategories = emptySet())
+        val result = buildSmartInboxEntries(messages, isFocusActive = false, expandedSections = emptySet())
 
         // Assert
         assertThat(result).containsExactly(
@@ -36,7 +37,7 @@ class SmartInboxEntriesTest {
         val result = buildSmartInboxEntries(
             messages,
             isFocusActive = false,
-            expandedCategories = setOf(Category.Newsletter),
+            expandedSections = setOf(Category.Newsletter.name),
         )
 
         // Assert
@@ -55,11 +56,33 @@ class SmartInboxEntriesTest {
         val result = buildSmartInboxEntries(
             messages,
             isFocusActive = true,
-            expandedCategories = setOf(Category.Newsletter),
+            expandedSections = setOf(Category.Newsletter.name),
         )
 
         // Assert
         assertThat(result).containsExactly(SmartInboxEntry.FocusBar, SmartInboxEntry.Message(personal))
+    }
+
+    @Test
+    fun `labeled mail should get its own section before the built-in groups`() {
+        // Arrange
+        val work = message("w1", Category.Personal).copy(labels = persistentListOf("Work"))
+
+        // Act
+        val result = buildSmartInboxEntries(
+            listOf(personal, work, newsletter),
+            isFocusActive = false,
+            expandedSections = setOf("label:Work"),
+        )
+
+        // Assert
+        assertThat(result).containsExactly(
+            SmartInboxEntry.FocusBar,
+            SmartInboxEntry.Message(personal),
+            SmartInboxEntry.Section(Category.Personal, total = 1, unread = 1, expanded = true, label = "Work"),
+            SmartInboxEntry.Message(work),
+            SmartInboxEntry.Section(Category.Newsletter, total = 1, unread = 1, expanded = false),
+        )
     }
 
     private fun message(

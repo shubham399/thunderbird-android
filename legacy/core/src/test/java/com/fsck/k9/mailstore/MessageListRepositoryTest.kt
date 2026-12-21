@@ -420,6 +420,8 @@ class MessageListRepositoryTest {
                     override val threadCount = 0
                     override val category = MessageCategory.PERSONAL
                     override val tags = emptySet<MessageTag>()
+                    override val isCategoryOverridden = false
+                    override val isTagsOverridden = false
                     override val labels = emptyList<String>()
                 },
             )

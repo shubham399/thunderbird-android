@@ -242,6 +242,8 @@ ORDER BY message_parts.seq
                 "category",
                 "tags",
                 "labels",
+                "user_category",
+                "user_tags",
             ),
             "id = ?",
             arrayOf(messageId.toString()),
@@ -277,6 +279,8 @@ ORDER BY message_parts.seq
                 put("category", cursor.getStringOrNull("category"))
                 put("tags", cursor.getStringOrNull("tags"))
                 put("labels", cursor.getStringOrNull("labels"))
+                put("user_category", cursor.getStringOrNull("user_category"))
+                put("user_tags", cursor.getStringOrNull("user_tags"))
             }
         }
     }

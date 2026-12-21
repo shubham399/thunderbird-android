@@ -21,6 +21,7 @@ class MessageListItemMapper(
     private val messageListPreferencesManager: MessageListPreferencesManager,
     private val outboxFolderManager: OutboxFolderManager,
     private val contactLetterBitmapCreator: ContactLetterBitmapCreator?,
+    private val senderCategories: Map<String, MessageCategory> = emptyMap(),
 ) : MessageMapper<MessageListItem> {
 
     override fun map(message: MessageDetailsAccessor): MessageListItem {
@@ -44,6 +45,10 @@ class MessageListItemMapper(
         } else {
             messageHelper.getSenderDisplayName(displayAddress)
         }
+
+        // A group picked for this message wins over one picked for its sender.
+        val senderCategory = fromAddresses.firstOrNull()?.address?.lowercase()?.let { senderCategories[it] }
+        val category = if (message.isCategoryOverridden) message.category else senderCategory ?: message.category
 
         return MessageListItem(
             account,
@@ -69,8 +74,12 @@ class MessageListItemMapper(
             contactColor = displayAddress?.let { displayAddress ->
                 contactLetterBitmapCreator?.calcUnknownContactColor(displayAddress)
             } ?: -1,
-            category = message.category,
-            tags = message.tags.withContactImportance(message.category, fromAddresses.firstOrNull()),
+            category = category,
+            tags = if (message.isTagsOverridden) {
+                message.tags
+            } else {
+                message.tags.withContactImportance(category, fromAddresses.firstOrNull())
+            },
             labels = message.labels,
         )
     }

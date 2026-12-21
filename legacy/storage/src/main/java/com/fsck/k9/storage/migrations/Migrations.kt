@@ -44,5 +44,9 @@ object Migrations {
         if (oldVersion < 93) MigrationTo93(db).addMessageCategoryColumn()
         if (oldVersion < 94) MigrationTo94(db).addMessageTagsColumn()
         if (oldVersion < 95) db.execSQL("ALTER TABLE messages ADD COLUMN labels TEXT")
+        if (oldVersion < 96) {
+            db.execSQL("ALTER TABLE messages ADD COLUMN user_category TEXT")
+            db.execSQL("ALTER TABLE messages ADD COLUMN user_tags TEXT")
+        }
     }
 }

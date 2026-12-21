@@ -80,6 +80,15 @@ internal val controllerDiModule = module {
         )
     }
 
+    single {
+        MessageOverrides(
+            localStoreProvider = get(),
+            messageListRepository = get(),
+            senderCategoryRepository = get(),
+            accountManager = get(),
+        )
+    }
+
     single<MessageCountsProvider> {
         DefaultMessageCountsProvider(
             accountManager = get(),

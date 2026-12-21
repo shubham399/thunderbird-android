@@ -5,6 +5,7 @@ import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
 import net.thunderbird.feature.mail.message.list.filter.MessageFilterRepository
+import net.thunderbird.feature.mail.message.list.filter.SenderCategoryRepository
 import net.thunderbird.feature.mail.message.list.focus.FocusModeManager
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.BuildSwipeActions
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.CreateArchiveFolder
@@ -13,6 +14,7 @@ import net.thunderbird.feature.mail.message.list.internal.domain.usecase.GetMess
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.GetSortCriteriaPerAccount
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.SetArchiveFolder
 import net.thunderbird.feature.mail.message.list.internal.filter.DefaultMessageFilterRepository
+import net.thunderbird.feature.mail.message.list.internal.filter.DefaultSenderCategoryRepository
 import net.thunderbird.feature.mail.message.list.internal.focus.DefaultFocusModeManager
 import net.thunderbird.feature.mail.message.list.internal.ui.MessageListScreenRenderer
 import net.thunderbird.feature.mail.message.list.internal.ui.MessageListViewModel
@@ -98,5 +100,6 @@ val featureMailMessageListDiModule = module {
     single<LocalMessageUidPrefixProvider> { DefaultLocalMessageUidPrefixProvider() }
     single<FocusModeManager> { DefaultFocusModeManager(storageProvider = get()) }
     single<MessageFilterRepository> { DefaultMessageFilterRepository(storageProvider = get()) }
+    single<SenderCategoryRepository> { DefaultSenderCategoryRepository(storageProvider = get()) }
     factory<MessageListContract.MessageListScreenRenderer> { MessageListScreenRenderer() }
 }

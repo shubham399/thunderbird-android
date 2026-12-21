@@ -1212,4 +1212,16 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="message_filters_condition_tag">Tagged %1$s</string>
     <string name="message_filters_run_now">Run now on inbox mail</string>
     <string name="message_filters_run_result">Labeled %1$d messages. Moved %2$d to Trash.</string>
+    <string name="message_change_group_action">Change group</string>
+    <string name="message_change_group_this_message">This mail</string>
+    <string name="message_change_group_always_sender">Always for sender</string>
+    <string name="message_edit_tags_action">Edit tags</string>
+    <string name="message_group_personal">Personal</string>
+    <string name="message_group_notifications">Notifications</string>
+    <string name="message_group_newsletters">Newsletters</string>
+    <string name="message_override_tag_important">Important</string>
+    <string name="message_override_tag_security">Security</string>
+    <string name="message_override_tag_receipt">Receipt</string>
+    <string name="message_override_tag_calendar">Calendar</string>
+    <string name="message_override_tag_social">Social</string>
 </resources>

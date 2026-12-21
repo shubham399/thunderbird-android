@@ -107,6 +107,8 @@ WHERE folder_id = ? AND uid = ?
             putNull("category")
             putNull("tags")
             putNull("labels")
+            putNull("user_category")
+            putNull("user_tags")
         }
 
         update("messages", values, "id = ?", arrayOf(messageId.toString()))

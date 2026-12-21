@@ -51,3 +51,17 @@ class MessageFilterTest {
         tags = setOf("NEWSLETTER", "RECEIPT"),
     )
 }
+
+class SenderCategoryCodecTest {
+    @Test
+    fun `sender rules should round trip and drop broken entries`() {
+        val rules = mapOf(
+            "news@shop.example" to net.thunderbird.feature.mail.message.list.ui.state.MessageItemUi.Category.Newsletter,
+        )
+
+        assertThat(
+            DefaultSenderCategoryRepository.decode(DefaultSenderCategoryRepository.encode(rules)),
+        ).isEqualTo(rules)
+        assertThat(DefaultSenderCategoryRepository.decode("broken")).isEqualTo(emptyMap())
+    }
+}

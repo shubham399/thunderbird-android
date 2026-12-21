@@ -53,39 +53,51 @@ internal sealed interface SmartInboxEntry {
         override val key = message.id
     }
 
+    /** A collapsible group: a built-in [category], or the user's [label] when set. */
     data class Section(
         val category: MessageItemUi.Category,
         val total: Int,
         val unread: Int,
         val expanded: Boolean,
+        val label: String? = null,
     ) : SmartInboxEntry {
-        override val key = "smart_inbox_section_$category"
+        val id: String = sectionId(category, label)
+        override val key = "smart_inbox_section_$id"
     }
 }
 
+internal fun sectionId(category: MessageItemUi.Category, label: String?): String =
+    if (label != null) "label:$label" else category.name
+
 /**
- * Personal mail first, then one collapsible section per other group. Focus mode hides the sections.
+ * Personal mail first, then one collapsible section per label, then Notifications and Newsletters.
+ * A message with a label goes to its first label's section. Focus mode hides the sections.
  */
 internal fun buildSmartInboxEntries(
     messages: List<MessageItemUi>,
     isFocusActive: Boolean,
-    expandedCategories: Set<MessageItemUi.Category>,
+    expandedSections: Set<String>,
 ): List<SmartInboxEntry> = buildList {
     add(SmartInboxEntry.FocusBar)
-    val byCategory = messages.groupBy { it.category }
+    val (labeled, unlabeled) = messages.partition { it.labels.isNotEmpty() }
+    val byCategory = unlabeled.groupBy { it.category }
     byCategory[MessageItemUi.Category.Personal].orEmpty().forEach { add(SmartInboxEntry.Message(it)) }
     if (isFocusActive) return@buildList
 
-    for (category in listOf(MessageItemUi.Category.Notification, MessageItemUi.Category.Newsletter)) {
-        val group = byCategory[category].orEmpty()
+    val groups = labeled.groupBy { it.labels.first() }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
+        .map { (label, group) -> Triple(MessageItemUi.Category.Personal, label, group) } +
+        listOf(MessageItemUi.Category.Notification, MessageItemUi.Category.Newsletter)
+            .map { Triple(it, null, byCategory[it].orEmpty()) }
+    for ((category, label, group) in groups) {
         if (group.isEmpty()) continue
-        val expanded = category in expandedCategories
+        val expanded = sectionId(category, label) in expandedSections
         add(
             SmartInboxEntry.Section(
                 category = category,
                 total = group.size,
                 unread = group.count { it.state != MessageItemUi.State.Read },
                 expanded = expanded,
+                label = label,
             ),
         )
         if (expanded) group.forEach { add(SmartInboxEntry.Message(it)) }
@@ -98,8 +110,12 @@ internal fun SmartInboxSectionHeader(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val title = when (section.category) {
-        MessageItemUi.Category.Notification -> stringResource(R.string.smart_inbox_section_notifications)
+    val title = when {
+        section.label != null -> section.label
+
+        section.category == MessageItemUi.Category.Notification ->
+            stringResource(R.string.smart_inbox_section_notifications)
+
         else -> stringResource(R.string.smart_inbox_section_newsletters)
     }
     val rotation by animateFloatAsState(if (section.expanded) ROTATION_EXPANDED else 0f, label = "sectionArrow")

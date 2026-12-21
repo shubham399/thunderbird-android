@@ -1,5 +1,11 @@
 package com.fsck.k9.ui.messagelist
 
+import kotlinx.coroutines.withContext
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.fsck.k9.mail.MessageTag
+import com.fsck.k9.mail.MessageCategory
+import com.fsck.k9.controller.MessageOverrides
+import com.fsck.k9.ui.helper.RelativeDateTimeFormatter
 import android.annotation.SuppressLint
 import android.app.SearchManager
 import android.content.Context
@@ -239,6 +245,8 @@ class MessageListFragment :
     private val actionModeCallback = ActionModeCallback()
     private val contactRepository: ContactRepository by inject()
     private val avatarMonogramCreator: AvatarMonogramCreator by inject()
+    private val relativeDateTimeFormatter: RelativeDateTimeFormatter by inject()
+    private val messageOverrides: MessageOverrides by inject()
 
     private val chooseFolderForMoveLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.MOVE)) { result ->
@@ -1333,6 +1341,56 @@ class MessageListFragment :
         viewModel.event(MessageItemEvent.SelectAll)
     }
 
+    private fun showChangeGroupDialog(messages: List<MessageReference>) {
+        if (messages.isEmpty()) return
+        val groups = MessageCategory.entries
+        val names = arrayOf(
+            getString(R.string.message_group_personal),
+            getString(R.string.message_group_notifications),
+            getString(R.string.message_group_newsletters),
+        )
+        var choice = 0
+        fun save(forSenders: Boolean) = lifecycleScope.launch(Dispatchers.IO) {
+            if (forSenders) {
+                messageOverrides.setCategoryForSenders(messages, groups[choice])
+            } else {
+                messageOverrides.setCategory(messages, groups[choice])
+            }
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.message_change_group_action)
+            .setSingleChoiceItems(names, choice) { _, which -> choice = which }
+            .setPositiveButton(R.string.message_change_group_this_message) { _, _ -> save(forSenders = false) }
+            .setNeutralButton(R.string.message_change_group_always_sender) { _, _ -> save(forSenders = true) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showEditTagsDialog(messages: List<MessageReference>) {
+        if (messages.isEmpty()) return
+        val tags = MessageTag.entries
+        val names = arrayOf(
+            getString(R.string.message_override_tag_important),
+            getString(R.string.message_override_tag_security),
+            getString(R.string.message_override_tag_receipt),
+            getString(R.string.message_override_tag_calendar),
+            getString(R.string.message_override_tag_social),
+        )
+        lifecycleScope.launch {
+            val current = withContext(Dispatchers.IO) { messageOverrides.tagsOf(messages.first()) }
+            val checked = BooleanArray(tags.size) { tags[it] in current }
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.message_edit_tags_action)
+                .setMultiChoiceItems(names, checked) { _, which, isChecked -> checked[which] = isChecked }
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val picked = tags.filterIndexed { index, _ -> checked[index] }.toSet()
+                    lifecycleScope.launch(Dispatchers.IO) { messageOverrides.setTags(messages, picked) }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
     private fun toggleMessageSelect(messageListItem: MessageListItem) {
         val preferences = stateSnapshot.preferences
         val messageItem = messageListItem.toMessageItemUi(
@@ -2200,6 +2258,9 @@ class MessageListFragment :
             mode.menuInflater.inflate(R.menu.message_list_context_menu, menu)
 
             setContextCapabilities(account, menu)
+            val smartInbox = stateSnapshot.preferences?.smartInbox == true
+            menu.findItem(R.id.change_group).isVisible = smartInbox
+            menu.findItem(R.id.edit_tags).isVisible = smartInbox
             return true
         }
 
@@ -2328,6 +2389,12 @@ class MessageListFragment :
                     true
                 }
 
+                R.id.change_group, R.id.edit_tags -> {
+                    if (item.itemId == R.id.change_group) showChangeGroupDialog(selectedMessages)
+                    else showEditTagsDialog(selectedMessages)
+                    true
+                }
+
                 R.id.copy -> {
                     onCopy(selectedMessages)
                     true
@@ -2397,7 +2464,15 @@ class MessageListFragment :
             .getMessageListLiveData()
             .asFlow()
             .map { info ->
-                info.messageListItems.map { item ->
+                val dateTimeFormat = generalSettingsManager.getConfig()
+                    .display.visualSettings.messageListSettings.dateTimeFormat
+                info.messageListItems.map { listItem ->
+                    val item = listItem.copy(
+                        displayMessageDateTime = relativeDateTimeFormatter.formatDate(
+                            listItem.messageDate,
+                            dateTimeFormat,
+                        ),
+                    )
                     val url = contactRepository.getPhotoUri(
                         item.displayAddress?.address ?: "",
                     )
