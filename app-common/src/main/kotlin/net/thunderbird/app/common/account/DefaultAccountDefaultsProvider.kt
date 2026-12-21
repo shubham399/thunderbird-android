@@ -37,6 +37,7 @@ import net.thunderbird.feature.notification.NotificationVibration
 internal class DefaultAccountDefaultsProvider(
     private val resourceProvider: CoreResourceProvider,
     private val featureFlagProvider: FeatureFlagProvider,
+    private val defaultRingtoneUri: String = DEFAULT_RINGTONE_URI,
 ) : AccountDefaultsProvider {
 
     @Suppress("LongMethod")
@@ -99,7 +100,7 @@ internal class DefaultAccountDefaultsProvider(
             identities = listOf(identity),
             notificationSettings = NotificationSettings(
                 isRingEnabled = true,
-                ringtone = DEFAULT_RINGTONE_URI,
+                ringtone = defaultRingtoneUri,
                 light = NotificationLight.Disabled,
                 vibration = NotificationVibration.DEFAULT,
             ),

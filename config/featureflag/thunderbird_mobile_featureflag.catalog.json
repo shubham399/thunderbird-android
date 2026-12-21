@@ -73,6 +73,11 @@
       "key": "pgp_sign_inline_by_default",
       "default": false,
       "description": "Signs outgoing mail with an inline OpenPGP signature by default when the account has a key."
+    },
+    {
+      "key": "k9_spark_style_defaults",
+      "default": false,
+      "description": "K-9 defaults: swipe left to archive, swipe right to toggle read, and the bundled notification tone."
     }
   ],
   "overrides": {
@@ -96,10 +101,12 @@
         "display_in_app_notifications": true,
         "use_notification_sender_for_system_notifications": true,
         "message_view_action_export_eml": true,
-        "pgp_sign_inline_by_default": true
+        "pgp_sign_inline_by_default": true,
+        "k9_spark_style_defaults": true
       },
       "release": {
-        "pgp_sign_inline_by_default": true
+        "pgp_sign_inline_by_default": true,
+        "k9_spark_style_defaults": true
       }
     }
   }

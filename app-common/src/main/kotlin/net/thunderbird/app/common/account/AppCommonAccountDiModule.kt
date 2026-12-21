@@ -20,6 +20,8 @@ import net.thunderbird.app.common.account.data.LegacyInMemoryAccountCache
 import net.thunderbird.core.android.account.AccountDefaultsProvider
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.LegacyAccountRepository
+import net.thunderbird.core.featureflag.FeatureFlagProvider
+import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.avatar.AvatarIcon
 import net.thunderbird.feature.account.avatar.AvatarIconCatalog
 import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
@@ -81,9 +83,18 @@ internal val appCommonAccountDiModule = module {
     }
 
     single<AccountDefaultsProvider> {
+        val featureFlagProvider = get<FeatureFlagProvider>()
+        val isSparkStyleDefaults =
+            featureFlagProvider.provide(GeneratedFeatureFlagKey.K9_SPARK_STYLE_DEFAULTS).isEnabled()
         DefaultAccountDefaultsProvider(
             resourceProvider = get(),
-            featureFlagProvider = get(),
+            featureFlagProvider = featureFlagProvider,
+            // The tone ships only in app-k9mail (res/raw/k9_chime), where this flag is on.
+            defaultRingtoneUri = if (isSparkStyleDefaults) {
+                "android.resource://${androidContext().packageName}/raw/k9_chime"
+            } else {
+                AccountDefaultsProvider.DEFAULT_RINGTONE_URI
+            },
         )
     }
 
