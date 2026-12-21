@@ -407,7 +407,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         recipientPresenter = new RecipientPresenter(getApplicationContext(), getSupportLoaderManager(),
                 openPgpApiManager, recipientMvpView, account, composePgpInlineDecider, composePgpEnableByDefaultDecider,
                 new AutocryptStatusInteractor(logger), new ReplyToParser(logger),
-                DI.get(AutocryptDraftStateHeaderParser.class), logger);
+                DI.get(AutocryptDraftStateHeaderParser.class), logger,
+                featureFlagProvider.provide(GeneratedFeatureFlagKey.PGP_SIGN_INLINE_BY_DEFAULT).isEnabled());
         recipientPresenter.asyncUpdateCryptoStatus();
 
 
@@ -879,6 +880,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         if (cryptoStatus == null) {
             logger.warn(TAG, null, () -> "Couldn't retrieve crypto status; not creating MessageBuilder!");
             return null;
+        }
+
+        // PGP/INLINE can't carry attachments; fall back to PGP/MIME when inline is only the default.
+        if (recipientPresenter.isPgpInlineByDefault() && !attachmentPresenter.getAttachments().isEmpty()) {
+            cryptoStatus = cryptoStatus.withPgpInlineDisabled();
         }
 
         boolean shouldUsePgpMessageBuilder = cryptoStatus.isOpenPgpConfigured();

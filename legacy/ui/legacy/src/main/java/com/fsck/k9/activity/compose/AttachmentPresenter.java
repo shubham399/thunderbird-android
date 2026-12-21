@@ -160,7 +160,8 @@ public class AttachmentPresenter {
         }
 
         AttachErrorState maybeAttachErrorState = currentCachedCryptoStatus.getAttachErrorStateOrNull();
-        if (maybeAttachErrorState != null) {
+        // Default PGP/INLINE switches to PGP/MIME on send when there are attachments, so don't block here.
+        if (maybeAttachErrorState != null && !recipientPresenter.isPgpInlineByDefault()) {
             recipientPresenter.showPgpAttachError(maybeAttachErrorState);
             return;
         }
