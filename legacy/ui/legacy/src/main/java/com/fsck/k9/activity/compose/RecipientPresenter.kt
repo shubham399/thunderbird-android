@@ -47,6 +47,8 @@ private const val STATE_KEY_BCC_SHOWN = "state:bccShown"
 private const val STATE_KEY_LAST_FOCUSED_TYPE = "state:lastFocusedType"
 private const val STATE_KEY_CURRENT_CRYPTO_MODE = "state:currentCryptoMode"
 private const val STATE_KEY_CRYPTO_ENABLE_PGP_INLINE = "state:cryptoEnablePgpInline"
+private const val STATE_KEY_SIGN_BY_DEFAULT = "state:signByDefault"
+private const val STATE_KEY_PGP_INLINE_BY_DEFAULT = "state:pgpInlineByDefault"
 
 private const val CONTACT_PICKER_TO = 1
 private const val CONTACT_PICKER_CC = 2
@@ -69,6 +71,7 @@ class RecipientPresenter(
     private val replyToParser: ReplyToParser,
     private val draftStateHeaderParser: AutocryptDraftStateHeaderParser,
     private val logger: Logger,
+    private val isPgpSignInlineByDefaultEnabled: Boolean = false,
 ) {
     private var isToAddressAdded: Boolean = false
     private lateinit var account: LegacyAccount
@@ -81,6 +84,12 @@ class RecipientPresenter(
     private var forceShowCcBcc: Boolean = false
 
     var isForceTextMessageFormat = false
+        private set
+
+    private var isSignByDefault = false
+
+    /** True while PGP/INLINE is on only because of the default, not because the user picked it. */
+    var isPgpInlineByDefault = false
         private set
 
     var currentCachedCryptoStatus: ComposeCryptoStatus? = null
@@ -214,6 +223,8 @@ class RecipientPresenter(
         lastFocusedType = RecipientType.valueOf(savedInstanceState.getString(STATE_KEY_LAST_FOCUSED_TYPE)!!)
         currentCryptoMode = CryptoMode.valueOf(savedInstanceState.getString(STATE_KEY_CURRENT_CRYPTO_MODE)!!)
         isForceTextMessageFormat = savedInstanceState.getBoolean(STATE_KEY_CRYPTO_ENABLE_PGP_INLINE)
+        isSignByDefault = savedInstanceState.getBoolean(STATE_KEY_SIGN_BY_DEFAULT)
+        isPgpInlineByDefault = savedInstanceState.getBoolean(STATE_KEY_PGP_INLINE_BY_DEFAULT)
 
         updateRecipientExpanderVisibility()
     }
@@ -224,6 +235,8 @@ class RecipientPresenter(
         outState.putString(STATE_KEY_LAST_FOCUSED_TYPE, lastFocusedType.toString())
         outState.putString(STATE_KEY_CURRENT_CRYPTO_MODE, currentCryptoMode.toString())
         outState.putBoolean(STATE_KEY_CRYPTO_ENABLE_PGP_INLINE, isForceTextMessageFormat)
+        outState.putBoolean(STATE_KEY_SIGN_BY_DEFAULT, isSignByDefault)
+        outState.putBoolean(STATE_KEY_PGP_INLINE_BY_DEFAULT, isPgpInlineByDefault)
     }
 
     fun initFromDraftMessage(message: Message) {
@@ -365,6 +378,13 @@ class RecipientPresenter(
         val openPgpProvider = account.openPgpProvider
         recipientMvpView.setCryptoProvider(openPgpProvider)
         openPgpApiManager.setOpenPgpProvider(openPgpProvider, openPgpCallback)
+
+        isSignByDefault = isPgpSignInlineByDefaultEnabled && openPgpProvider != null &&
+            account.openPgpKey != NO_OPENPGP_KEY
+        isPgpInlineByDefault = isSignByDefault
+        if (isSignByDefault) {
+            isForceTextMessageFormat = true
+        }
     }
 
     fun onSwitchIdentity() {
@@ -432,6 +452,7 @@ class RecipientPresenter(
             isEncryptAllDrafts = account.isOpenPgpEncryptAllDrafts,
             isEncryptSubject = account.isOpenPgpEncryptSubject,
             cryptoMode = currentCryptoMode,
+            isSignByDefault = isSignByDefault,
         )
 
         if (openPgpProviderState != OpenPgpProviderState.OK) {
@@ -509,6 +530,7 @@ class RecipientPresenter(
     }
 
     fun onCryptoPgpInlineChanged(enablePgpInline: Boolean) {
+        isPgpInlineByDefault = false
         isForceTextMessageFormat = enablePgpInline
         asyncUpdateCryptoStatus()
     }
@@ -727,6 +749,10 @@ class RecipientPresenter(
                 recipientMvpView.showOpenPgpSignOnlyDialog(true)
             }
         } else {
+            isSignByDefault = false
+            if (isPgpInlineByDefault) {
+                onCryptoPgpInlineChanged(false)
+            }
             onCryptoModeChanged(CryptoMode.NO_CHOICE)
         }
     }
@@ -740,6 +766,7 @@ class RecipientPresenter(
     }
 
     fun onCryptoPgpSignOnlyDisabled() {
+        isSignByDefault = false
         onCryptoPgpInlineChanged(false)
         onCryptoModeChanged(CryptoMode.NO_CHOICE)
     }

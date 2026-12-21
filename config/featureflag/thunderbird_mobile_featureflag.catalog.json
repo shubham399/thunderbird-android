@@ -68,6 +68,11 @@
       "key": "push_enabled_on_inbox_by_default",
       "default": true,
       "description": "Enables push syncing on a new account's inbox when creating the account. Not for imports."
+    },
+    {
+      "key": "pgp_sign_inline_by_default",
+      "default": false,
+      "description": "Signs outgoing mail with an inline OpenPGP signature by default when the account has a key."
     }
   ],
   "overrides": {
@@ -90,9 +95,12 @@
       "debug": {
         "display_in_app_notifications": true,
         "use_notification_sender_for_system_notifications": true,
-        "message_view_action_export_eml": true
+        "message_view_action_export_eml": true,
+        "pgp_sign_inline_by_default": true
       },
-      "release": {}
+      "release": {
+        "pgp_sign_inline_by_default": true
+      }
     }
   }
 }

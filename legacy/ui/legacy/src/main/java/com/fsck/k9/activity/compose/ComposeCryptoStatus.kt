@@ -24,6 +24,7 @@ data class ComposeCryptoStatus(
     override val isEncryptSubject: Boolean,
     private val cryptoMode: CryptoMode,
     private val recipientAutocryptStatus: RecipientAutocryptStatus? = null,
+    private val isSignByDefault: Boolean = false,
 ) : CryptoStatus {
 
     constructor(
@@ -36,6 +37,7 @@ data class ComposeCryptoStatus(
         isEncryptAllDrafts: Boolean,
         isEncryptSubject: Boolean,
         cryptoMode: CryptoMode,
+        isSignByDefault: Boolean = false,
     ) : this(
         openPgpProviderState,
         openPgpKeyId,
@@ -46,6 +48,7 @@ data class ComposeCryptoStatus(
         isEncryptAllDrafts,
         isEncryptSubject,
         cryptoMode,
+        isSignByDefault = isSignByDefault,
     )
 
     private val recipientAutocryptStatusType = recipientAutocryptStatus?.type
@@ -57,21 +60,25 @@ data class ComposeCryptoStatus(
 
     val isOpenPgpConfigured = openPgpProviderState != OpenPgpProviderState.UNCONFIGURED
 
-    override val isSignOnly = cryptoMode == CryptoMode.SIGN_ONLY
+    private val isExplicitlySignOnly = cryptoMode == CryptoMode.SIGN_ONLY
 
     override val isEncryptionEnabled = when {
         openPgpProviderState == OpenPgpProviderState.UNCONFIGURED -> false
-        isSignOnly -> false
+        isExplicitlySignOnly -> false
         isExplicitlyEnabled -> true
         isMutualAndNotDisabled -> true
         isReplyAndNotDisabled -> true
         else -> false
     }
 
+    // Default signing never replaces encryption: it only applies when the message would go out unencrypted.
+    override val isSignOnly = isExplicitlySignOnly ||
+        (isSignByDefault && isOpenPgpConfigured && !isEncryptionEnabled)
+
     override fun isProviderStateOk() = openPgpProviderState == OpenPgpProviderState.OK
 
     override fun isUserChoice() = cryptoMode != CryptoMode.NO_CHOICE
-    override fun isSigningEnabled() = cryptoMode == CryptoMode.SIGN_ONLY || isEncryptionEnabled
+    override fun isSigningEnabled() = isSignOnly || isEncryptionEnabled
     val recipientAddressesAsArray = recipientAddresses.toTypedArray()
 
     private val displayTypeFromProviderError = when (openPgpProviderState) {
@@ -157,7 +164,10 @@ data class ComposeCryptoStatus(
         isEncryptSubject = isEncryptSubject,
         recipientAddresses = recipientAddresses,
         recipientAutocryptStatus = recipientAutocryptStatusType,
+        isSignByDefault = isSignByDefault,
     )
+
+    fun withPgpInlineDisabled() = copy(isPgpInlineModeEnabled = false)
 
     enum class SendErrorState {
         PROVIDER_ERROR,
