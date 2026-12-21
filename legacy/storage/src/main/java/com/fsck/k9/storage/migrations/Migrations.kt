@@ -43,5 +43,6 @@ object Migrations {
         if (oldVersion < 92) MigrationTo92(db).removeIntegrateColumn()
         if (oldVersion < 93) MigrationTo93(db).addMessageCategoryColumn()
         if (oldVersion < 94) MigrationTo94(db).addMessageTagsColumn()
+        if (oldVersion < 95) db.execSQL("ALTER TABLE messages ADD COLUMN labels TEXT")
     }
 }

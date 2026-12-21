@@ -13,7 +13,7 @@ import net.thunderbird.components.core.logging.Logger;
 class StoreSchemaDefinition implements SchemaDefinition {
     private static final String TAG = "StoreSchemaDefinition";
 
-    static final int DB_VERSION = 94;
+    static final int DB_VERSION = 95;
 
     private final MigrationsHelper migrationsHelper;
     private final Logger logger;
@@ -149,7 +149,8 @@ class StoreSchemaDefinition implements SchemaDefinition {
                 "new_message INTEGER DEFAULT 0," +
                 "account_id TEXT," +
                 "category TEXT, " +
-                "tags TEXT" +
+                "tags TEXT, " +
+                "labels TEXT" +
                 ")");
 
         db.execSQL("DROP INDEX IF EXISTS new_messages");

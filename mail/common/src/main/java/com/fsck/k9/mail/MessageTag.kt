@@ -75,3 +75,14 @@ object MessageTagger {
         MimeUtility.isSameMimeType(mimeType, "text/calendar") ||
             (body as? Multipart)?.bodyParts?.any { it.hasCalendarPart() } == true
 }
+
+/** User labels added by filters. Stored in `messages.labels`, split by the ASCII unit separator. */
+object MessageLabels {
+    private const val SEPARATOR = '\u001F'
+
+    fun encode(labels: Collection<String>): String? =
+        labels.map { it.replace(SEPARATOR.toString(), "").trim() }.filter { it.isNotEmpty() }.distinct()
+            .takeIf { it.isNotEmpty() }?.joinToString(SEPARATOR.toString())
+
+    fun decode(value: String?): List<String> = value.orEmpty().split(SEPARATOR).filter { it.isNotEmpty() }
+}

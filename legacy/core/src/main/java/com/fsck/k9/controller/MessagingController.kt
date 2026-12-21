@@ -120,6 +120,7 @@ class MessagingController internal constructor(
     private val notificationManager: NotificationManager,
     outboxFolderManager: OutboxFolderManager,
     accountManager: LegacyAccountManager,
+    private val messageFilterProcessor: MessageFilterProcessor? = null,
 ) : MessagingControllerRegistry, MessagingControllerMailChecker {
     private val controllerThread: Thread
 
@@ -2923,10 +2924,12 @@ class MessagingController internal constructor(
             folderServerId: String, messageServerId: String,
             isOldMessage: Boolean,
         ) {
-            // Send a notification of this message
-
             val message = loadMessage(folderServerId, messageServerId)
             val localFolder = message.folder
+
+            if (applyMessageFilters(folderServerId, message)) return
+
+            // Send a notification of this message
             if (!suppressNotifications &&
                 notificationStrategy.shouldNotifyForMessage(accountId, localFolder, message, isOldMessage)
             ) {
@@ -2941,6 +2944,19 @@ class MessagingController internal constructor(
                     messagingListener.synchronizeMailboxNewMessage(accountId, folderServerId, message)
                 }
             }
+        }
+
+        // Returns true when a filter moved the message to Trash.
+        private fun applyMessageFilters(folderServerId: String, message: LocalMessage): Boolean {
+            val account = accountManager.findById(accountId)
+            val moveToTrash = messageFilterProcessor != null && account != null &&
+                messageFilterProcessor.applyToNewMessage(
+                    account,
+                    getFolderId(accountId, folderServerId),
+                    message.databaseId,
+                )
+            if (moveToTrash) deleteMessage(message.makeMessageReference())
+            return moveToTrash
         }
 
         override fun syncRemovedMessage(folderServerId: String, messageServerId: String) {

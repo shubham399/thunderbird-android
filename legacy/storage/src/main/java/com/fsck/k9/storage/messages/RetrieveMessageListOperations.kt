@@ -1,5 +1,6 @@
 package com.fsck.k9.storage.messages
 
+import com.fsck.k9.mail.MessageLabels
 import com.fsck.k9.mail.MessageTag
 import com.fsck.k9.mail.MessageTagger
 import android.database.Cursor
@@ -50,7 +51,8 @@ SELECT
   attachment_count,
   root,
   category,
-  tags
+  tags,
+  labels
 FROM messages
 JOIN threads ON (threads.message_id = messages.id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -109,7 +111,8 @@ SELECT
   root,
   aggregated.thread_count AS thread_count,
   messages.category AS category,
-  messages.tags AS tags
+  messages.tags AS tags,
+  messages.labels AS labels
 FROM (
   SELECT
     threads.root AS thread_root,
@@ -183,7 +186,8 @@ SELECT
   attachment_count,
   root,
   category,
-  tags
+  tags,
+  labels
 FROM threads
 JOIN messages ON (messages.id = threads.message_id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -261,6 +265,8 @@ private class CursorMessageAccessor(
         }
     override val tags: Set<MessageTag>
         get() = MessageTagger.decode(cursor.getString(cursor.getColumnIndexOrThrow("tags")))
+    override val labels: List<String>
+        get() = MessageLabels.decode(cursor.getString(cursor.getColumnIndexOrThrow("labels")))
 }
 
 private val AGGREGATED_MESSAGES_COLUMNS = arrayOf(

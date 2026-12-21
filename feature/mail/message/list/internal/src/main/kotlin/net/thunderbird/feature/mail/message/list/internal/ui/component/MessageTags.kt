@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextLabelSmall
@@ -15,10 +16,10 @@ import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.feature.mail.message.list.internal.R
 import net.thunderbird.feature.mail.message.list.ui.state.MessageItemUi.Tag
 
-/** Small labels for a message's automatic tags. Shows nothing when there are none. */
+/** Small labels for a message's automatic tags and filter labels. Shows nothing when there are none. */
 @Composable
-internal fun MessageTags(tags: ImmutableSet<Tag>, modifier: Modifier = Modifier) {
-    if (tags.isEmpty()) return
+internal fun MessageTags(tags: ImmutableSet<Tag>, labels: ImmutableList<String>, modifier: Modifier = Modifier) {
+    if (tags.isEmpty() && labels.isEmpty()) return
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.half),
@@ -26,14 +27,22 @@ internal fun MessageTags(tags: ImmutableSet<Tag>, modifier: Modifier = Modifier)
     ) {
         for (tag in tags) {
             val (container, content) = tag.colors()
-            Surface(shape = BoltTheme.shapes.small, color = container, contentColor = content) {
-                TextLabelSmall(
-                    text = stringResource(tag.label()),
-                    color = content,
-                    modifier = Modifier.padding(horizontal = BoltTheme.spacings.default, vertical = 2.dp),
-                )
-            }
+            TagChip(stringResource(tag.label()), container, content)
         }
+        for (label in labels) {
+            TagChip(label, BoltTheme.colors.secondaryContainer, BoltTheme.colors.onSecondaryContainer)
+        }
+    }
+}
+
+@Composable
+private fun TagChip(text: String, container: Color, content: Color) {
+    Surface(shape = BoltTheme.shapes.small, color = container, contentColor = content) {
+        TextLabelSmall(
+            text = text,
+            color = content,
+            modifier = Modifier.padding(horizontal = BoltTheme.spacings.default, vertical = 2.dp),
+        )
     }
 }
 

@@ -1190,4 +1190,26 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="debug_invalidate_access_token_already_modified">Stored access token already modified.</string>
     <string name="debug_feature_flags">DEBUG: Feature Flags</string>
     <string name="no_network_message_will_be_sent_later_toast">Offline. Message will be sent once connection is available</string>
+    <string name="message_filters_title">Filters</string>
+    <string name="message_filters_summary">Move inbox mail to Trash or add a label, in every account</string>
+    <string name="message_filters_description">Filters run on new mail in the inbox of every account. Mail moved by a filter goes to the account\'s Trash folder. Labels stay on this device.</string>
+    <string name="message_filters_new">New filter</string>
+    <string name="message_filters_when">When</string>
+    <string name="message_filters_then">Then</string>
+    <string name="message_filters_field_sender">Sender</string>
+    <string name="message_filters_field_recipient">Recipient</string>
+    <string name="message_filters_field_subject">Subject</string>
+    <string name="message_filters_field_tag">Tag</string>
+    <string name="message_filters_contains_hint">Contains</string>
+    <string name="message_filters_tag_hint">Tag, like Newsletter, Notification, Important or Receipt</string>
+    <string name="message_filters_action_trash">Move to Trash</string>
+    <string name="message_filters_action_label">Add label</string>
+    <string name="message_filters_action_label_named">Add label “%1$s”</string>
+    <string name="message_filters_label_hint">Label</string>
+    <string name="message_filters_add">Add filter</string>
+    <string name="message_filters_remove">Remove filter</string>
+    <string name="message_filters_condition_contains">%1$s contains “%2$s”</string>
+    <string name="message_filters_condition_tag">Tagged %1$s</string>
+    <string name="message_filters_run_now">Run now on inbox mail</string>
+    <string name="message_filters_run_result">Labeled %1$d messages. Moved %2$d to Trash.</string>
 </resources>

@@ -170,6 +170,7 @@ private fun MessageRow(
             MessageRowContent(message, showAccountIndicator, preferences, accessibilityState, dispatchEvent)
             MessageTags(
                 tags = message.tags,
+                labels = message.labels,
                 modifier = Modifier.padding(
                     start = BoltTheme.spacings.double + avatarWidth,
                     end = BoltTheme.spacings.double,

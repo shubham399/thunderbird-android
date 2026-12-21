@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist.item
 
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.collections.immutable.ImmutableSet
 import com.fsck.k9.mail.MessageTag
@@ -156,6 +157,7 @@ internal fun MessageListItem.toMessageItemUi(
         MessageCategory.NEWSLETTER -> MessageItemUi.Category.Newsletter
     },
     tags = buildTags(),
+    labels = labels.toImmutableList(),
 )
 
 private fun MessageListItem.buildTags(): ImmutableSet<MessageItemUi.Tag> = buildSet {

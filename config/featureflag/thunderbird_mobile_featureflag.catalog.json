@@ -83,6 +83,11 @@
       "key": "smart_inbox",
       "default": false,
       "description": "Groups the inbox into personal mail, notifications and newsletters, with focus mode."
+    },
+    {
+      "key": "message_filters",
+      "default": false,
+      "description": "User filters that move matching inbox mail to Trash or add a label, across all accounts."
     }
   ],
   "overrides": {
@@ -109,13 +114,15 @@
         "pgp_sign_inline_by_default": true,
         "k9_spark_style_defaults": true,
         "smart_inbox": true,
-        "enable_message_list_new_state": true
+        "enable_message_list_new_state": true,
+        "message_filters": true
       },
       "release": {
         "pgp_sign_inline_by_default": true,
         "k9_spark_style_defaults": true,
         "smart_inbox": true,
-        "enable_message_list_new_state": true
+        "enable_message_list_new_state": true,
+        "message_filters": true
       }
     }
   }

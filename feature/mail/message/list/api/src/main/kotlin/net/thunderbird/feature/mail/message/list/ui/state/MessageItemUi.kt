@@ -1,7 +1,9 @@
 package net.thunderbird.feature.mail.message.list.ui.state
 
 import androidx.compose.runtime.Immutable
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
 
@@ -33,6 +35,7 @@ import kotlinx.collections.immutable.toPersistentList
  *  **NOTE:** Only available when Home Screen is on Split mode.
  * @property category The smart inbox group the message belongs to.
  * @property tags Automatic tags shown on the message.
+ * @property labels Labels added by the user's filters.
  */
 @Immutable
 data class MessageItemUi(
@@ -54,6 +57,7 @@ data class MessageItemUi(
     val active: Boolean = false,
     val category: Category = Category.Personal,
     val tags: ImmutableSet<Tag> = persistentSetOf(),
+    val labels: ImmutableList<String> = persistentListOf(),
 ) {
     /** Automatic tag shown on a message. */
     enum class Tag {

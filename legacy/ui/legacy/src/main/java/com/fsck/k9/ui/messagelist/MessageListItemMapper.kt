@@ -71,6 +71,7 @@ class MessageListItemMapper(
             } ?: -1,
             category = message.category,
             tags = message.tags.withContactImportance(message.category, fromAddresses.firstOrNull()),
+            labels = message.labels,
         )
     }
 

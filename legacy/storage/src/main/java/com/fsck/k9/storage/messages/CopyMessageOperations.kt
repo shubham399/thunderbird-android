@@ -241,6 +241,7 @@ ORDER BY message_parts.seq
                 "encryption_type",
                 "category",
                 "tags",
+                "labels",
             ),
             "id = ?",
             arrayOf(messageId.toString()),
@@ -275,6 +276,7 @@ ORDER BY message_parts.seq
                 put("encryption_type", cursor.getStringOrNull(21))
                 put("category", cursor.getStringOrNull("category"))
                 put("tags", cursor.getStringOrNull("tags"))
+                put("labels", cursor.getStringOrNull("labels"))
             }
         }
     }

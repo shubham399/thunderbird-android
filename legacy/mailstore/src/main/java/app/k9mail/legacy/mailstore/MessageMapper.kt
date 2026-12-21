@@ -31,4 +31,5 @@ interface MessageDetailsAccessor {
     val threadCount: Int
     val category: MessageCategory
     val tags: Set<MessageTag>
+    val labels: List<String>
 }

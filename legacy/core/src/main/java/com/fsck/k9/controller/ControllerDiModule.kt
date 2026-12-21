@@ -43,6 +43,7 @@ internal val controllerDiModule = module {
             get<NotificationManager>(),
             get<OutboxFolderManager>(),
             get<LegacyAccountManager>(),
+            get<MessageFilterProcessor>(),
         )
     } binds arrayOf(MessagingControllerRegistry::class)
 
@@ -68,6 +69,16 @@ internal val controllerDiModule = module {
     }
 
     single<MessagingControllerRegistry> { get<MessagingController>() }
+
+    single {
+        MessageFilterProcessor(
+            filterRepository = get(),
+            localStoreProvider = get(),
+            accountManager = get(),
+            messageListRepository = get(),
+            logger = get(),
+        )
+    }
 
     single<MessageCountsProvider> {
         DefaultMessageCountsProvider(

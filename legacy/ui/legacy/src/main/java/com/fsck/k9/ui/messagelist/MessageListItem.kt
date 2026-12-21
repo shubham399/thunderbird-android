@@ -35,6 +35,7 @@ data class MessageListItem(
     val contactColor: Int,
     val category: MessageCategory = MessageCategory.PERSONAL,
     val tags: Set<MessageTag> = emptySet(),
+    val labels: List<String> = emptyList(),
 ) {
     val messageReference: MessageReference
         get() = MessageReference(account.id, folderId, messageUid)

@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.settings.general
 
+import com.fsck.k9.ui.settings.filters.MessageFiltersActivity
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -87,6 +88,13 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
                 context?.let { NotificationActionsSettingsActivity.start(it) }
                 true
             }
+        findPreference<Preference>("message_filters")?.apply {
+            isVisible = featureFlagProvider.provide(GeneratedFeatureFlagKey.MESSAGE_FILTERS).isEnabled()
+            onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                context?.let { MessageFiltersActivity.start(it) }
+                true
+            }
+        }
         findPreference<Preference>("remote_feature_flag")?.onPreferenceClickListener =
             Preference.OnPreferenceClickListener {
                 FeatureLauncherActivity.launch(

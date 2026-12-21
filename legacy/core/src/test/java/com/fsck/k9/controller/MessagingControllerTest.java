@@ -170,7 +170,8 @@ public class MessagingControllerTest extends K9RobolectricTest {
             syncLogger,
             notificationManager,
             fakeOutboxFolderManager,
-            accountManager
+            accountManager,
+            null
         );
 
         configureAccount();
