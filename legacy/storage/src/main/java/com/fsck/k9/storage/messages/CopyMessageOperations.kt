@@ -240,6 +240,7 @@ ORDER BY message_parts.seq
                 "forwarded",
                 "encryption_type",
                 "category",
+                "tags",
             ),
             "id = ?",
             arrayOf(messageId.toString()),
@@ -273,6 +274,7 @@ ORDER BY message_parts.seq
                 put("forwarded", cursor.getInt(20))
                 put("encryption_type", cursor.getStringOrNull(21))
                 put("category", cursor.getStringOrNull("category"))
+                put("tags", cursor.getStringOrNull("tags"))
             }
         }
     }

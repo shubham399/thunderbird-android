@@ -1,6 +1,8 @@
 package net.thunderbird.feature.mail.message.list.ui.state
 
 import androidx.compose.runtime.Immutable
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
 
 /**
@@ -30,6 +32,7 @@ import kotlinx.collections.immutable.toPersistentList
  * @property active A flag indicating whether the message is currently active. Defaults to `false`.
  *  **NOTE:** Only available when Home Screen is on Split mode.
  * @property category The smart inbox group the message belongs to.
+ * @property tags Automatic tags shown on the message.
  */
 @Immutable
 data class MessageItemUi(
@@ -50,7 +53,19 @@ data class MessageItemUi(
     val threadCount: Int = 0,
     val active: Boolean = false,
     val category: Category = Category.Personal,
+    val tags: ImmutableSet<Tag> = persistentSetOf(),
 ) {
+    /** Automatic tag shown on a message. */
+    enum class Tag {
+        Important,
+        Security,
+        Receipt,
+        Calendar,
+        Social,
+        Notification,
+        Newsletter,
+    }
+
     /** Smart inbox group of a message. */
     enum class Category {
         Personal,

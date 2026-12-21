@@ -1,5 +1,7 @@
 package com.fsck.k9.storage.messages
 
+import com.fsck.k9.mail.MessageTag
+import com.fsck.k9.mail.MessageTagger
 import android.database.Cursor
 import app.k9mail.legacy.mailstore.MessageDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageMapper
@@ -47,7 +49,8 @@ SELECT
   forwarded,
   attachment_count,
   root,
-  category
+  category,
+  tags
 FROM messages
 JOIN threads ON (threads.message_id = messages.id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -105,7 +108,8 @@ SELECT
   aggregated.attachment_count AS attachment_count,
   root,
   aggregated.thread_count AS thread_count,
-  messages.category AS category
+  messages.category AS category,
+  messages.tags AS tags
 FROM (
   SELECT
     threads.root AS thread_root,
@@ -178,7 +182,8 @@ SELECT
   forwarded,
   attachment_count,
   root,
-  category
+  category,
+  tags
 FROM threads
 JOIN messages ON (messages.id = threads.message_id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -254,6 +259,8 @@ private class CursorMessageAccessor(
             val value = cursor.getString(cursor.getColumnIndexOrThrow("category"))
             return MessageCategory.entries.firstOrNull { it.name == value } ?: MessageCategory.PERSONAL
         }
+    override val tags: Set<MessageTag>
+        get() = MessageTagger.decode(cursor.getString(cursor.getColumnIndexOrThrow("tags")))
 }
 
 private val AGGREGATED_MESSAGES_COLUMNS = arrayOf(

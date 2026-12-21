@@ -1,5 +1,8 @@
 package com.fsck.k9.ui.messagelist
 
+import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.MessageCategory
+import com.fsck.k9.mail.MessageTag
 import app.k9mail.legacy.mailstore.MessageDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType
@@ -67,8 +70,17 @@ class MessageListItemMapper(
                 contactLetterBitmapCreator?.calcUnknownContactColor(displayAddress)
             } ?: -1,
             category = message.category,
+            tags = message.tags.withContactImportance(message.category, fromAddresses.firstOrNull()),
         )
     }
+
+    // Personal mail from a contact counts as important; checked here because contacts live on the device.
+    private fun Set<MessageTag>.withContactImportance(category: MessageCategory, sender: Address?): Set<MessageTag> =
+        if (MessageTag.IMPORTANT !in this && category == MessageCategory.PERSONAL && messageHelper.isContact(sender)) {
+            this + MessageTag.IMPORTANT
+        } else {
+            this
+        }
 
     private fun createUniqueId(account: LegacyAccount, messageId: MessageId): Long {
         return messageId.toItemIdentifier(account.accountNumber)

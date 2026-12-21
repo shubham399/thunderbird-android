@@ -18,6 +18,9 @@ class MessageHelper(
 ) {
     val messageListPreferences get() = messageListPreferencesManager.getConfig()
 
+    fun isContact(address: Address?): Boolean =
+        address?.address?.toEmailAddressOrNull()?.let { contactRepository.hasContactFor(it) } == true
+
     fun getSenderDisplayName(address: Address?): CharSequence {
         if (address == null) {
             return resourceProvider.contactUnknownSender()

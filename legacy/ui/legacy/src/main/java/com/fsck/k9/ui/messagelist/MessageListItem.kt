@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
+import com.fsck.k9.mail.MessageTag
 import androidx.annotation.ColorInt
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.mail.Address
@@ -33,6 +34,7 @@ data class MessageListItem(
     @get:ColorInt
     val contactColor: Int,
     val category: MessageCategory = MessageCategory.PERSONAL,
+    val tags: Set<MessageTag> = emptySet(),
 ) {
     val messageReference: MessageReference
         get() = MessageReference(account.id, folderId, messageUid)

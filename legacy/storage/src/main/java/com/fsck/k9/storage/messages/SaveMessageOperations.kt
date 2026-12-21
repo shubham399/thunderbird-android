@@ -1,5 +1,6 @@
 package com.fsck.k9.storage.messages
 
+import com.fsck.k9.mail.MessageTagger
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import app.k9mail.legacy.mailstore.SaveMessageData
@@ -416,6 +417,7 @@ internal class SaveMessageOperations(
             put("mime_type", message.mimeType)
             put("encryption_type", messageData.encryptionType)
             put("category", MessageCategoryClassifier.classify(message::getHeader, message.from).name)
+            put("tags", MessageTagger.encode(MessageTagger.tag(message)))
 
             val previewResult = messageData.previewResult
             put("preview_type", previewResult.previewType.toDatabaseValue())

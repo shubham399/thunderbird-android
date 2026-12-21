@@ -1,5 +1,6 @@
 package app.k9mail.legacy.mailstore
 
+import com.fsck.k9.mail.MessageTag
 import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mail.MessageCategory
@@ -29,4 +30,5 @@ interface MessageDetailsAccessor {
     val threadRoot: Long
     val threadCount: Int
     val category: MessageCategory
+    val tags: Set<MessageTag>
 }

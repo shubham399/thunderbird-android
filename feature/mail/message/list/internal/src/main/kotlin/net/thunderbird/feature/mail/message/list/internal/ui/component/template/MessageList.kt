@@ -2,8 +2,10 @@ package net.thunderbird.feature.mail.message.list.internal.ui.component.template
 
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -26,6 +28,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -37,7 +40,9 @@ import net.thunderbird.core.common.action.SwipeActions
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.message.list.focus.FOCUS_UNTIL_TURNED_OFF
 import net.thunderbird.feature.mail.message.list.focus.FocusModeManager
+import net.thunderbird.feature.mail.message.list.internal.ui.MessageListScreenAccessibilityState
 import net.thunderbird.feature.mail.message.list.internal.ui.component.MessageListItem
+import net.thunderbird.feature.mail.message.list.internal.ui.component.MessageTags
 import net.thunderbird.feature.mail.message.list.internal.ui.component.organism.FocusBar
 import net.thunderbird.feature.mail.message.list.internal.ui.component.organism.MessageListFooter
 import net.thunderbird.feature.mail.message.list.internal.ui.component.organism.MessageListSwipeableItem
@@ -158,30 +163,53 @@ private fun MessageRow(
     dispatchEvent: (MessageListEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val avatarWidth =
+        if (preferences.showMessageAvatar) BoltTheme.sizes.iconAvatar + BoltTheme.spacings.double else 0.dp
     MessageListSwipeableItem(message, swipeActions, dispatchEvent, modifier) { accessibilityState ->
-        MessageListItem(
-            message = message,
-            showAccountIndicator = showAccountIndicator,
-            preferences = preferences,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics(mergeDescendants = true) {
-                    stateDescription = accessibilityState.stateDescription(message)
-                }
-                .focusProperties {
-                    // TODO: Need improvement. Once the `MessageHomeActivity.onCustomKeyDown` is executed
-                    //  the focus go back to the toolbar's navigation button.
-                    //  We may replace the `MessageHomeActivity.onCustomKeyDown` with a modifier such
-                    //  as onPreviewKeyEvent in the future as well.
-                    onEnter = { dispatchEvent(MessageItemEvent.OnFocusEnter(message)) }
-                    onExit = { dispatchEvent(MessageItemEvent.OnFocusExit(message)) }
-                },
-            onClick = { dispatchEvent(MessageItemEvent.OnMessageClick(message)) },
-            onLongClick = { dispatchEvent(MessageItemEvent.ToggleSelectMessages(message)) },
-            onAvatarClick = { dispatchEvent(MessageItemEvent.ToggleSelectMessages(message)) },
-            onFavouriteClick = { dispatchEvent(MessageItemEvent.ToggleFavourite(message)) },
-        )
+        Column {
+            MessageRowContent(message, showAccountIndicator, preferences, accessibilityState, dispatchEvent)
+            MessageTags(
+                tags = message.tags,
+                modifier = Modifier.padding(
+                    start = BoltTheme.spacings.double + avatarWidth,
+                    end = BoltTheme.spacings.double,
+                    bottom = BoltTheme.spacings.default,
+                ),
+            )
+        }
     }
+}
+
+@Composable
+private fun MessageRowContent(
+    message: MessageItemUi,
+    showAccountIndicator: Boolean,
+    preferences: MessageListPreferences,
+    accessibilityState: MessageListScreenAccessibilityState,
+    dispatchEvent: (MessageListEvent) -> Unit,
+) {
+    MessageListItem(
+        message = message,
+        showAccountIndicator = showAccountIndicator,
+        preferences = preferences,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                stateDescription = accessibilityState.stateDescription(message)
+            }
+            .focusProperties {
+                // TODO: Need improvement. Once the `MessageHomeActivity.onCustomKeyDown` is executed
+                //  the focus go back to the toolbar's navigation button.
+                //  We may replace the `MessageHomeActivity.onCustomKeyDown` with a modifier such
+                //  as onPreviewKeyEvent in the future as well.
+                onEnter = { dispatchEvent(MessageItemEvent.OnFocusEnter(message)) }
+                onExit = { dispatchEvent(MessageItemEvent.OnFocusExit(message)) }
+            },
+        onClick = { dispatchEvent(MessageItemEvent.OnMessageClick(message)) },
+        onLongClick = { dispatchEvent(MessageItemEvent.ToggleSelectMessages(message)) },
+        onAvatarClick = { dispatchEvent(MessageItemEvent.ToggleSelectMessages(message)) },
+        onFavouriteClick = { dispatchEvent(MessageItemEvent.ToggleFavourite(message)) },
+    )
 }
 
 /** True until [focusUntil] passes; recomposes when it does so focus mode ends on its own. */

@@ -49,4 +49,11 @@
     <string name="focus_mode_duration_30_min">30 min</string>
     <string name="focus_mode_duration_1_hour">1 hour</string>
     <string name="focus_mode_duration_2_hours">2 hours</string>
+    <string name="message_tag_important">Important</string>
+    <string name="message_tag_security">Security</string>
+    <string name="message_tag_receipt">Receipt</string>
+    <string name="message_tag_calendar">Calendar</string>
+    <string name="message_tag_social">Social</string>
+    <string name="message_tag_notification">Notification</string>
+    <string name="message_tag_newsletter">Newsletter</string>
 </resources>
