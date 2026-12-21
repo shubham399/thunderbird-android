@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.settings.filters
 
+import net.thunderbird.feature.mail.message.list.filter.MessageTagRepository
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -29,6 +30,7 @@ import org.koin.android.ext.android.inject
 class MessageFiltersFragment : Fragment() {
     private val filterRepository: MessageFilterRepository by inject()
     private val filterProcessor: MessageFilterProcessor by inject()
+    private val tagRepository: MessageTagRepository by inject()
     private val messagingController: MessagingController by inject()
     private val themeProvider: FeatureThemeProvider by inject()
 
@@ -45,7 +47,10 @@ class MessageFiltersFragment : Fragment() {
                         filters = filters.toImmutableList(),
                         runResult = runResult,
                         isRunning = isRunning,
-                        onAdd = { filter -> filterRepository.save(filters + filter) },
+                        onAdd = { filter ->
+                            filterRepository.save(filters + filter)
+                            if (filter.label.isNotEmpty()) tagRepository.addCustomTag(filter.label)
+                        },
                         onRemove = { filter -> filterRepository.save(filters - filter) },
                         onRunNow = ::runNow,
                     )

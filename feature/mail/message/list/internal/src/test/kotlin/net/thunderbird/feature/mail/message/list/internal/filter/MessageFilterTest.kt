@@ -65,3 +65,14 @@ class SenderCategoryCodecTest {
         assertThat(DefaultSenderCategoryRepository.decode("broken")).isEqualTo(emptyMap())
     }
 }
+
+class MessageTagCodecTest {
+    @Test
+    fun `tag names should round trip and lose separator characters`() {
+        val testSubject = DefaultMessageTagRepository
+
+        assertThat(testSubject.decode(testSubject.encode(listOf("Work", "Bills")))).isEqualTo(listOf("Work", "Bills"))
+        assertThat(testSubject.clean(" Wo\u001Frk ")).isEqualTo("Work")
+        assertThat(testSubject.decode(null)).isEqualTo(emptyList())
+    }
+}

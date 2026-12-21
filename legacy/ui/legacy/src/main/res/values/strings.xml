@@ -1224,4 +1224,14 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="message_override_tag_receipt">Receipt</string>
     <string name="message_override_tag_calendar">Calendar</string>
     <string name="message_override_tag_social">Social</string>
+    <string name="message_tags_title">Tags</string>
+    <string name="message_tags_summary">Switch default tags on or off, and make your own</string>
+    <string name="message_tags_default_title">Default tags</string>
+    <string name="message_tags_default_description">Added to incoming mail automatically.</string>
+    <string name="message_tags_custom_title">Your tags</string>
+    <string name="message_tags_custom_description">Add them to mail with Edit tags or a filter. Each tag gets its own section in the inbox. Tap a tag to rename it.</string>
+    <string name="message_tags_name_hint">Tag name</string>
+    <string name="message_tags_add">Add</string>
+    <string name="message_tags_rename">Rename tag</string>
+    <string name="message_tags_remove">Remove tag</string>
 </resources>

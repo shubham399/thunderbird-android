@@ -27,6 +27,7 @@ internal val messageListUiDiModule = module {
             contactLetterBitmapCreator = get(),
             logger = get(),
             senderCategoryRepository = getOrNull(),
+            messageTagRepository = getOrNull(),
         )
     }
     factory {

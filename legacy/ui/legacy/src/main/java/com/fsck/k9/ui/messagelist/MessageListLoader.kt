@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
+import net.thunderbird.feature.mail.message.list.filter.MessageTagRepository
 import com.fsck.k9.mail.MessageCategory
 import net.thunderbird.feature.mail.message.list.ui.state.MessageItemUi
 import net.thunderbird.feature.mail.message.list.filter.SenderCategoryRepository
@@ -44,6 +45,7 @@ class MessageListLoader(
     private val contactLetterBitmapCreator: ContactLetterBitmapCreator,
     private val logger: Logger,
     private val senderCategoryRepository: SenderCategoryRepository? = null,
+    private val messageTagRepository: MessageTagRepository? = null,
 ) {
 
     fun getMessageList(config: MessageListConfig): MessageListInfo {
@@ -127,6 +129,7 @@ class MessageListLoader(
             },
             senderCategories = senderCategoryRepository?.rules?.value.orEmpty()
                 .mapValues { (_, category) -> category.toMessageCategory() },
+            hiddenTags = messageTagRepository?.hiddenDefaultTags?.value.orEmpty(),
         )
 
         return when {

@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
+import net.thunderbird.feature.mail.message.list.filter.MessageTagRepository
 import kotlinx.coroutines.withContext
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.fsck.k9.mail.MessageTag
@@ -247,6 +248,7 @@ class MessageListFragment :
     private val avatarMonogramCreator: AvatarMonogramCreator by inject()
     private val relativeDateTimeFormatter: RelativeDateTimeFormatter by inject()
     private val messageOverrides: MessageOverrides by inject()
+    private val messageTagRepository: MessageTagRepository by inject()
 
     private val chooseFolderForMoveLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.MOVE)) { result ->
@@ -1368,27 +1370,46 @@ class MessageListFragment :
 
     private fun showEditTagsDialog(messages: List<MessageReference>) {
         if (messages.isEmpty()) return
-        val tags = MessageTag.entries
-        val names = arrayOf(
-            getString(R.string.message_override_tag_important),
-            getString(R.string.message_override_tag_security),
-            getString(R.string.message_override_tag_receipt),
-            getString(R.string.message_override_tag_calendar),
-            getString(R.string.message_override_tag_social),
-        )
+        val hidden = messageTagRepository.hiddenDefaultTags.value
+        val defaults = MessageTag.entries.filterNot { it.name in hidden }
+        val custom = messageTagRepository.customTags.value
+        val names = (defaults.map { getString(it.labelRes()) } + custom).toTypedArray()
         lifecycleScope.launch {
-            val current = withContext(Dispatchers.IO) { messageOverrides.tagsOf(messages.first()) }
-            val checked = BooleanArray(tags.size) { tags[it] in current }
+            val (currentTags, currentLabels) = withContext(Dispatchers.IO) {
+                messageOverrides.tagsOf(messages.first()) to messageOverrides.labelsOf(messages.first())
+            }
+            val checked = BooleanArray(names.size) { index ->
+                if (index < defaults.size) {
+                    defaults[index] in currentTags
+                } else {
+                    custom[index - defaults.size] in currentLabels
+                }
+            }
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.message_edit_tags_action)
                 .setMultiChoiceItems(names, checked) { _, which, isChecked -> checked[which] = isChecked }
                 .setPositiveButton(android.R.string.ok) { _, _ ->
-                    val picked = tags.filterIndexed { index, _ -> checked[index] }.toSet()
-                    lifecycleScope.launch(Dispatchers.IO) { messageOverrides.setTags(messages, picked) }
+                    // Hidden default tags keep their current state.
+                    val pickedTags = defaults.filterIndexed { index, _ -> checked[index] }.toSet() +
+                        currentTags.filter { it.name in hidden }
+                    val pickedLabels = custom.filterIndexed { index, _ -> checked[defaults.size + index] } +
+                        currentLabels.filter { it !in custom }
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        messageOverrides.setTags(messages, pickedTags)
+                        messageOverrides.setLabels(messages, pickedLabels)
+                    }
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
         }
+    }
+
+    private fun MessageTag.labelRes(): Int = when (this) {
+        MessageTag.IMPORTANT -> R.string.message_override_tag_important
+        MessageTag.SECURITY -> R.string.message_override_tag_security
+        MessageTag.RECEIPT -> R.string.message_override_tag_receipt
+        MessageTag.CALENDAR -> R.string.message_override_tag_calendar
+        MessageTag.SOCIAL -> R.string.message_override_tag_social
     }
 
     private fun toggleMessageSelect(messageListItem: MessageListItem) {

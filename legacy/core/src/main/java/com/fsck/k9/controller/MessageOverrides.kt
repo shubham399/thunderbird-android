@@ -1,5 +1,6 @@
 package com.fsck.k9.controller
 
+import com.fsck.k9.mail.MessageLabels
 import android.content.ContentValues
 import app.k9mail.legacy.mailstore.MessageListRepository
 import app.k9mail.legacy.message.controller.MessageReference
@@ -43,6 +44,34 @@ class MessageOverrides(
         update(messages, ContentValues().apply { put("user_tags", tags.joinToString(",") { it.name }) })
     }
 
+    /** Replaces the custom tags (stored as labels) of [messages]. */
+    fun setLabels(messages: List<MessageReference>, labels: List<String>) {
+        update(messages, ContentValues().apply { put("labels", MessageLabels.encode(labels)) })
+    }
+
+    fun labelsOf(message: MessageReference): List<String> = query(message, "labels") { cursor ->
+        MessageLabels.decode(cursor.getString(0))
+    }.orEmpty()
+
+    /** Renames a custom tag on every message in every account, or removes it when [newName] is null. */
+    fun renameLabelEverywhere(oldName: String, newName: String?) {
+        accountManager.findAll().forEach { account ->
+            localStoreProvider.getInstance(account.id).database.execute(true) { db ->
+                db.query("messages", arrayOf("id", "labels"), "labels IS NOT NULL", null, null, null, null)
+                    .use { cursor ->
+                        while (cursor.moveToNext()) {
+                            val labels = MessageLabels.decode(cursor.getString(1))
+                            if (oldName !in labels) continue
+                            val renamed = labels.mapNotNull { if (it == oldName) newName else it }
+                            val values = ContentValues().apply { put("labels", MessageLabels.encode(renamed)) }
+                            db.update("messages", values, "id = ?", arrayOf(cursor.getLong(0).toString()))
+                        }
+                    }
+            }
+            messageListRepository.notifyMessageListChanged(account.id)
+        }
+    }
+
     /** The tags [message] shows now. */
     fun tagsOf(message: MessageReference): Set<MessageTag> = query(message, "user_tags", "tags") { cursor ->
         MessageTagger.decode(if (cursor.isNull(0)) cursor.getString(1) else cursor.getString(0))
@@ -67,13 +96,12 @@ class MessageOverrides(
                 if (cursor.moveToFirst()) read(cursor) else null
             }
         }
+}
 
-    private fun MessageReference.whereArgs() =
-        arrayOf(LegacyFolderIdFactory.toLegacyId(folderId).toString(), uid)
+private fun MessageReference.whereArgs() = arrayOf(LegacyFolderIdFactory.toLegacyId(folderId).toString(), uid)
 
-    private fun MessageCategory.toUiCategory() = when (this) {
-        MessageCategory.PERSONAL -> MessageItemUi.Category.Personal
-        MessageCategory.NOTIFICATION -> MessageItemUi.Category.Notification
-        MessageCategory.NEWSLETTER -> MessageItemUi.Category.Newsletter
-    }
+private fun MessageCategory.toUiCategory() = when (this) {
+    MessageCategory.PERSONAL -> MessageItemUi.Category.Personal
+    MessageCategory.NOTIFICATION -> MessageItemUi.Category.Notification
+    MessageCategory.NEWSLETTER -> MessageItemUi.Category.Newsletter
 }

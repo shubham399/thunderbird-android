@@ -22,6 +22,7 @@ class MessageListItemMapper(
     private val outboxFolderManager: OutboxFolderManager,
     private val contactLetterBitmapCreator: ContactLetterBitmapCreator?,
     private val senderCategories: Map<String, MessageCategory> = emptyMap(),
+    private val hiddenTags: Set<String> = emptySet(),
 ) : MessageMapper<MessageListItem> {
 
     override fun map(message: MessageDetailsAccessor): MessageListItem {
@@ -79,7 +80,7 @@ class MessageListItemMapper(
                 message.tags
             } else {
                 message.tags.withContactImportance(category, fromAddresses.firstOrNull())
-            },
+            }.filterNot { it.name in hiddenTags }.toSet(),
             labels = message.labels,
         )
     }
