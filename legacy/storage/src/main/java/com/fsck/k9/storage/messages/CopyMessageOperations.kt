@@ -8,6 +8,7 @@ import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 import com.fsck.k9.mailstore.LockableDatabase
 import java.util.UUID
+import net.thunderbird.core.android.common.database.getStringOrNull
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 
@@ -211,6 +212,7 @@ ORDER BY message_parts.seq
         )
     }
 
+    @Suppress("LongMethod")
     private fun readMessageToContentValues(database: SQLiteDatabase, messageId: Long): ContentValues {
         return database.query(
             "messages",
@@ -237,6 +239,11 @@ ORDER BY message_parts.seq
                 "answered",
                 "forwarded",
                 "encryption_type",
+                "category",
+                "tags",
+                "labels",
+                "user_category",
+                "user_tags",
             ),
             "id = ?",
             arrayOf(messageId.toString()),
@@ -269,6 +276,11 @@ ORDER BY message_parts.seq
                 put("answered", cursor.getInt(19))
                 put("forwarded", cursor.getInt(20))
                 put("encryption_type", cursor.getStringOrNull(21))
+                put("category", cursor.getStringOrNull("category"))
+                put("tags", cursor.getStringOrNull("tags"))
+                put("labels", cursor.getStringOrNull("labels"))
+                put("user_category", cursor.getStringOrNull("user_category"))
+                put("user_tags", cursor.getStringOrNull("user_tags"))
             }
         }
     }

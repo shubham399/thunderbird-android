@@ -1,5 +1,7 @@
 package com.fsck.k9.ui.settings.general
 
+import com.fsck.k9.ui.settings.tags.MessageTagsActivity
+import com.fsck.k9.ui.settings.filters.MessageFiltersActivity
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -77,6 +79,23 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
+    private fun setUpTagAndFilterPreferences() {
+        findPreference<Preference>("message_tags")?.apply {
+            isVisible = featureFlagProvider.provide(GeneratedFeatureFlagKey.MESSAGE_FILTERS).isEnabled()
+            onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                context?.let { MessageTagsActivity.start(it) }
+                true
+            }
+        }
+        findPreference<Preference>("message_filters")?.apply {
+            isVisible = featureFlagProvider.provide(GeneratedFeatureFlagKey.MESSAGE_FILTERS).isEnabled()
+            onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                context?.let { MessageFiltersActivity.start(it) }
+                true
+            }
+        }
+    }
+
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         preferenceManager.preferenceDataStore = dataStore
         this.rootKey = rootKey
@@ -87,6 +106,7 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
                 context?.let { NotificationActionsSettingsActivity.start(it) }
                 true
             }
+        setUpTagAndFilterPreferences()
         findPreference<Preference>("remote_feature_flag")?.onPreferenceClickListener =
             Preference.OnPreferenceClickListener {
                 FeatureLauncherActivity.launch(

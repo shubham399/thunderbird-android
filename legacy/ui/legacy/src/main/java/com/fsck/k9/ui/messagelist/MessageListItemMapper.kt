@@ -1,5 +1,8 @@
 package com.fsck.k9.ui.messagelist
 
+import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.MessageCategory
+import com.fsck.k9.mail.MessageTag
 import app.k9mail.legacy.mailstore.MessageDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType
@@ -18,6 +21,8 @@ class MessageListItemMapper(
     private val messageListPreferencesManager: MessageListPreferencesManager,
     private val outboxFolderManager: OutboxFolderManager,
     private val contactLetterBitmapCreator: ContactLetterBitmapCreator?,
+    private val senderCategories: Map<String, MessageCategory> = emptyMap(),
+    private val hiddenTags: Set<String> = emptySet(),
 ) : MessageMapper<MessageListItem> {
 
     override fun map(message: MessageDetailsAccessor): MessageListItem {
@@ -41,6 +46,10 @@ class MessageListItemMapper(
         } else {
             messageHelper.getSenderDisplayName(displayAddress)
         }
+
+        // A group picked for this message wins over one picked for its sender.
+        val senderCategory = fromAddresses.firstOrNull()?.address?.lowercase()?.let { senderCategories[it] }
+        val category = if (message.isCategoryOverridden) message.category else senderCategory ?: message.category
 
         return MessageListItem(
             account,
@@ -66,8 +75,23 @@ class MessageListItemMapper(
             contactColor = displayAddress?.let { displayAddress ->
                 contactLetterBitmapCreator?.calcUnknownContactColor(displayAddress)
             } ?: -1,
+            category = category,
+            tags = if (message.isTagsOverridden) {
+                message.tags
+            } else {
+                message.tags.withContactImportance(category, fromAddresses.firstOrNull())
+            }.filterNot { it.name in hiddenTags }.toSet(),
+            labels = message.labels,
         )
     }
+
+    // Personal mail from a contact counts as important; checked here because contacts live on the device.
+    private fun Set<MessageTag>.withContactImportance(category: MessageCategory, sender: Address?): Set<MessageTag> =
+        if (MessageTag.IMPORTANT !in this && category == MessageCategory.PERSONAL && messageHelper.isContact(sender)) {
+            this + MessageTag.IMPORTANT
+        } else {
+            this
+        }
 
     private fun createUniqueId(account: LegacyAccount, messageId: MessageId): Long {
         return messageId.toItemIdentifier(account.accountNumber)

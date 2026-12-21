@@ -1,10 +1,14 @@
 package com.fsck.k9.storage.messages
 
+import com.fsck.k9.mail.MessageLabels
+import com.fsck.k9.mail.MessageTag
+import com.fsck.k9.mail.MessageTagger
 import android.database.Cursor
 import app.k9mail.legacy.mailstore.MessageDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.MessageCategory
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.mailstore.LockableDatabase
 import net.thunderbird.feature.account.AccountId
@@ -45,7 +49,12 @@ SELECT
   answered,
   forwarded,
   attachment_count,
-  root
+  root,
+  category,
+  tags,
+  labels,
+  user_category,
+  user_tags
 FROM messages
 JOIN threads ON (threads.message_id = messages.id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -102,7 +111,12 @@ SELECT
   aggregated.forwarded AS forwarded,
   aggregated.attachment_count AS attachment_count,
   root,
-  aggregated.thread_count AS thread_count
+  aggregated.thread_count AS thread_count,
+  messages.category AS category,
+  messages.tags AS tags,
+  messages.labels AS labels,
+  messages.user_category AS user_category,
+  messages.user_tags AS user_tags
 FROM (
   SELECT
     threads.root AS thread_root,
@@ -174,7 +188,12 @@ SELECT
   answered,
   forwarded,
   attachment_count,
-  root
+  root,
+  category,
+  tags,
+  labels,
+  user_category,
+  user_tags
 FROM threads
 JOIN messages ON (messages.id = threads.message_id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -245,6 +264,21 @@ private class CursorMessageAccessor(
         get() = cursor.getLong(16)
     override val threadCount: Int
         get() = if (includesThreadCount) cursor.getInt(17) else 0
+    override val category: MessageCategory
+        get() {
+            val value = column("user_category") ?: column("category")
+            return MessageCategory.entries.firstOrNull { it.name == value } ?: MessageCategory.PERSONAL
+        }
+    override val isCategoryOverridden: Boolean
+        get() = column("user_category") != null
+    override val tags: Set<MessageTag>
+        get() = MessageTagger.decode(column("user_tags") ?: column("tags"))
+    override val isTagsOverridden: Boolean
+        get() = column("user_tags") != null
+
+    private fun column(name: String): String? = cursor.getString(cursor.getColumnIndexOrThrow(name))
+    override val labels: List<String>
+        get() = MessageLabels.decode(cursor.getString(cursor.getColumnIndexOrThrow("labels")))
 }
 
 private val AGGREGATED_MESSAGES_COLUMNS = arrayOf(

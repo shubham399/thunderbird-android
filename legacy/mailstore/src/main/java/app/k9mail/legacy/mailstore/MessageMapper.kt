@@ -1,7 +1,9 @@
 package app.k9mail.legacy.mailstore
 
+import com.fsck.k9.mail.MessageTag
 import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.MessageCategory
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.MessageId
 
@@ -27,4 +29,13 @@ interface MessageDetailsAccessor {
     val hasAttachments: Boolean
     val threadRoot: Long
     val threadCount: Int
+    val category: MessageCategory
+
+    /** True when the user picked [category] for this message by hand. */
+    val isCategoryOverridden: Boolean
+    val tags: Set<MessageTag>
+
+    /** True when the user edited [tags] by hand. */
+    val isTagsOverridden: Boolean
+    val labels: List<String>
 }

@@ -25,6 +25,7 @@ class DefaultDisplayInboxSettingsPreferenceManager(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private var scope: CoroutineScope = CoroutineScope(SupervisorJob()),
     preferenceChangeBroker: PreferenceChangeBroker,
+    private val defaultSenderAboveSubject: Boolean = DISPLAY_SETTINGS_DEFAULT_IS_MESSAGE_LIST_SENDER_ABOVE_SUBJECT,
 ) : DisplayInboxSettingsPreferenceManager, PreferenceChangeSubscriber {
 
     init {
@@ -68,7 +69,7 @@ class DefaultDisplayInboxSettingsPreferenceManager(
         ),
         isMessageListSenderAboveSubject = storage.getBoolean(
             DisplayInboxSettingKey.MessageListSenderAboveSubject.value,
-            DISPLAY_SETTINGS_DEFAULT_IS_MESSAGE_LIST_SENDER_ABOVE_SUBJECT,
+            defaultSenderAboveSubject,
         ),
     )
 

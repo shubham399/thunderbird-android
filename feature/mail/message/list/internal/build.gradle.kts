@@ -20,6 +20,7 @@ dependencies {
     implementation(projects.backend.api)
     implementation(projects.core.android.account)
     implementation(projects.core.android.common)
+    implementation(projects.core.featureflag)
     implementation(projects.core.preference.api)
     implementation(projects.core.ui.compose.common)
     implementation(projects.core.ui.theme.api)

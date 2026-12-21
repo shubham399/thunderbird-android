@@ -1,5 +1,10 @@
 package com.fsck.k9.ui.messagelist.item
 
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.collections.immutable.ImmutableSet
+import com.fsck.k9.mail.MessageTag
+import com.fsck.k9.mail.MessageCategory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -146,7 +151,24 @@ internal fun MessageListItem.toMessageItemUi(
     selected = isSelected,
     threadCount = threadCount,
     active = isActive,
+    category = when (category) {
+        MessageCategory.PERSONAL -> MessageItemUi.Category.Personal
+        MessageCategory.NOTIFICATION -> MessageItemUi.Category.Notification
+        MessageCategory.NEWSLETTER -> MessageItemUi.Category.Newsletter
+    },
+    tags = buildTags(),
+    labels = labels.toImmutableList(),
 )
+
+private fun MessageListItem.buildTags(): ImmutableSet<MessageItemUi.Tag> = buildSet {
+    if (MessageTag.IMPORTANT in tags) add(MessageItemUi.Tag.Important)
+    if (MessageTag.SECURITY in tags) add(MessageItemUi.Tag.Security)
+    if (MessageTag.RECEIPT in tags) add(MessageItemUi.Tag.Receipt)
+    if (MessageTag.CALENDAR in tags) add(MessageItemUi.Tag.Calendar)
+    if (MessageTag.SOCIAL in tags) add(MessageItemUi.Tag.Social)
+    if (category == MessageCategory.NOTIFICATION) add(MessageItemUi.Tag.Notification)
+    if (category == MessageCategory.NEWSLETTER) add(MessageItemUi.Tag.Newsletter)
+}.toImmutableSet()
 
 internal fun MessageListItem.buildSenderStyles(): ImmutableList<ComposedAddressStyle> = buildList {
     when (val separatorIndex = displayName.indexOf(',')) {

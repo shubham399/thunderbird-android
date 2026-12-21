@@ -18,7 +18,12 @@ import net.thunderbird.core.preference.display.visualSettings.DefaultDisplayVisu
 import net.thunderbird.core.preference.display.visualSettings.DisplayVisualSettingsPreferenceManager
 import net.thunderbird.core.preference.display.visualSettings.message.list.DefaultMessageListPreferencesManager
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
+import net.thunderbird.core.common.action.SwipeAction
+import net.thunderbird.core.common.action.SwipeActions
+import net.thunderbird.core.featureflag.FeatureFlagProvider
+import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.interaction.DefaultInteractionSettingsPreferenceManager
+import net.thunderbird.core.preference.interaction.INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION
 import net.thunderbird.core.preference.interaction.InteractionSettingsPreferenceManager
 import net.thunderbird.core.preference.network.DefaultNetworkSettingsPreferenceManager
 import net.thunderbird.core.preference.network.NetworkSettingsPreferenceManager
@@ -71,6 +76,9 @@ internal val preferencesDiModule = module {
             logger = get(),
             storageProvider = get(),
             preferenceChangeBroker = get(),
+            // Spark-style rows put the sender first.
+            defaultSenderAboveSubject = get<FeatureFlagProvider>()
+                .provide(GeneratedFeatureFlagKey.K9_SPARK_STYLE_DEFAULTS).isEnabled(),
         )
     }
     single<DisplayVisualSettingsPreferenceManager> {
@@ -89,10 +97,17 @@ internal val preferencesDiModule = module {
         )
     }
     single<InteractionSettingsPreferenceManager> {
+        val isSparkStyleDefaults = get<FeatureFlagProvider>()
+            .provide(GeneratedFeatureFlagKey.K9_SPARK_STYLE_DEFAULTS).isEnabled()
         DefaultInteractionSettingsPreferenceManager(
             logger = get(),
             storageProvider = get(),
             preferenceChangeBroker = get(),
+            defaultSwipeActions = if (isSparkStyleDefaults) {
+                SwipeActions(leftAction = SwipeAction.Archive, rightAction = SwipeAction.ToggleRead)
+            } else {
+                INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION
+            },
         )
     }
     single<DisplaySettingsPreferenceManager> {

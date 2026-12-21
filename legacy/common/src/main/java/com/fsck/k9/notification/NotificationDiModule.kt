@@ -18,6 +18,7 @@ internal val notificationDiModule = module {
             generalSettingsManager = get(),
             accountManager = get(),
             logger = get(),
+            focusModeManager = get(),
         )
     }
 }

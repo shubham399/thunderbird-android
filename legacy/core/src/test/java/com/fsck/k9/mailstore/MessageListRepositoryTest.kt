@@ -1,5 +1,6 @@
 package com.fsck.k9.mailstore
 
+import com.fsck.k9.mail.MessageTag
 import app.k9mail.legacy.mailstore.ListenableMessageStore
 import app.k9mail.legacy.mailstore.MessageDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageListChangedListener
@@ -11,6 +12,7 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.MessageCategory
 import java.util.UUID
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
@@ -416,6 +418,11 @@ class MessageListRepositoryTest {
                     override val hasAttachments = false
                     override val threadRoot = message.threadRoot
                     override val threadCount = 0
+                    override val category = MessageCategory.PERSONAL
+                    override val tags = emptySet<MessageTag>()
+                    override val isCategoryOverridden = false
+                    override val isTagsOverridden = false
+                    override val labels = emptyList<String>()
                 },
             )
         }

@@ -388,6 +388,20 @@
         search:ignore="true"
         >
 
+        <Preference
+            android:key="message_tags"
+            android:title="@string/message_tags_title"
+            android:summary="@string/message_tags_summary"
+            app:isPreferenceVisible="false"
+            />
+
+        <Preference
+            android:key="message_filters"
+            android:title="@string/message_filters_title"
+            android:summary="@string/message_filters_summary"
+            app:isPreferenceVisible="false"
+            />
+
         <CheckBoxPreference
             android:key="volume_navigation"
             android:title="@string/volume_navigation_title_short"

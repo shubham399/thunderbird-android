@@ -3,6 +3,8 @@ package net.thunderbird.feature.mail.message.list.internal.domain.usecase
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import net.thunderbird.core.featureflag.FeatureFlagProvider
+import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.display.DisplaySettingsPreferenceManager
 import net.thunderbird.core.preference.interaction.InteractionSettings
 import net.thunderbird.core.preference.interaction.InteractionSettingsPreferenceManager
@@ -13,6 +15,7 @@ import net.thunderbird.feature.mail.message.list.preferences.MessageListPreferen
 class GetMessageListPreferences(
     private val displayPreferenceManager: DisplaySettingsPreferenceManager,
     private val interactionPreferenceManager: InteractionSettingsPreferenceManager,
+    private val featureFlagProvider: FeatureFlagProvider,
 ) : DomainContract.UseCase.GetMessageListPreferences {
     override fun invoke(): Flow<MessageListPreferences> = displayPreferenceManager
         .getConfigFlow()
@@ -31,6 +34,7 @@ class GetMessageListPreferences(
                 dateTimeFormat = messageListSettings.dateTimeFormat,
                 actionRequiringUserConfirmation = interactionSettings.actionRequiringUserConfirmation.toImmutableSet(),
                 colorizeBackgroundWhenRead = messageListSettings.isUseBackgroundAsUnreadIndicator,
+                smartInbox = featureFlagProvider.provide(GeneratedFeatureFlagKey.SMART_INBOX).isEnabled(),
             )
         }
 

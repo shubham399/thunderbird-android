@@ -170,6 +170,16 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.settings.tags.MessageTagsActivity"
+            android:label="@string/message_tags_title"
+            />
+
+        <activity
+            android:name="com.fsck.k9.ui.settings.filters.MessageFiltersActivity"
+            android:label="@string/message_filters_title"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.settings.account.AccountSettingsActivity"
             android:label="@string/account_settings_title_fmt"
             />

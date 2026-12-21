@@ -35,6 +35,7 @@ data class MessageListPreferences(
     val dateTimeFormat: MessageListDateTimeFormat,
     val actionRequiringUserConfirmation: ImmutableSet<ActionRequiringUserConfirmation> = persistentSetOf(),
     val colorizeBackgroundWhenRead: Boolean = false,
+    val smartInbox: Boolean = false,
 )
 
 /**

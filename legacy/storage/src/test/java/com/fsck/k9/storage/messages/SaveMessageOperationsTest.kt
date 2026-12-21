@@ -150,6 +150,23 @@ class SaveMessageOperationsTest : RobolectricTest() {
     }
 
     @Test
+    fun `save message should store category from headers`() {
+        val messageData = buildMessage {
+            header("From", "news@domain.example")
+            header("List-Unsubscribe", "<mailto:unsubscribe@domain.example>")
+            textBody("Text")
+        }.toSaveMessageData()
+
+        saveMessageOperations.saveRemoteMessage(folderId = 1, messageServerId = "uid1", messageData)
+
+        val category = sqliteDatabase.rawQuery("SELECT category FROM messages", null).use { cursor ->
+            cursor.moveToFirst()
+            cursor.getString(0)
+        }
+        assertThat(category).isEqualTo("NEWSLETTER")
+    }
+
+    @Test
     fun `save message with multipart body`() {
         val messageData = buildMessage {
             multipart("alternative") {

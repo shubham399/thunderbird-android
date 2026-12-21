@@ -63,6 +63,18 @@
         android:icon="@drawable/ic_report"
         />
     <item
+        android:id="@+id/change_group"
+        android:title="@string/message_change_group_action"
+        android:visible="false"
+        app:showAsAction="never"
+        />
+    <item
+        android:id="@+id/edit_tags"
+        android:title="@string/message_edit_tags_action"
+        android:visible="false"
+        app:showAsAction="never"
+        />
+    <item
         android:id="@+id/select_all"
         android:icon="@drawable/ic_select_all"
         app:showAsAction="never"

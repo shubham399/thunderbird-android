@@ -28,6 +28,7 @@ class DefaultInteractionSettingsPreferenceManager(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private var scope: CoroutineScope = CoroutineScope(SupervisorJob()),
     preferenceChangeBroker: PreferenceChangeBroker,
+    private val defaultSwipeActions: SwipeActions = INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION,
 ) : InteractionSettingsPreferenceManager, PreferenceChangeSubscriber {
 
     init {
@@ -64,11 +65,11 @@ class DefaultInteractionSettingsPreferenceManager(
         swipeActions = SwipeActions(
             leftAction = storage.getEnumOrDefault(
                 key = InteractionSettingKey.SwipeActionLeft.value,
-                default = INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION.leftAction,
+                default = defaultSwipeActions.leftAction,
             ),
             rightAction = storage.getEnumOrDefault(
                 key = InteractionSettingKey.SwipeActionRight.value,
-                default = INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION.rightAction,
+                default = defaultSwipeActions.rightAction,
             ),
         ),
         isConfirmDelete = storage.getBoolean(

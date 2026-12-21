@@ -41,5 +41,12 @@ object Migrations {
         if (oldVersion < 90) MigrationTo90(db, migrationsHelper, logger).removeImapPrefixFromFolderServerId()
         if (oldVersion < 91) MigrationTo91(db, migrationsHelper).addAccountIdColumn()
         if (oldVersion < 92) MigrationTo92(db).removeIntegrateColumn()
+        if (oldVersion < 93) MigrationTo93(db).addMessageCategoryColumn()
+        if (oldVersion < 94) MigrationTo94(db).addMessageTagsColumn()
+        if (oldVersion < 95) db.execSQL("ALTER TABLE messages ADD COLUMN labels TEXT")
+        if (oldVersion < 96) {
+            db.execSQL("ALTER TABLE messages ADD COLUMN user_category TEXT")
+            db.execSQL("ALTER TABLE messages ADD COLUMN user_tags TEXT")
+        }
     }
 }

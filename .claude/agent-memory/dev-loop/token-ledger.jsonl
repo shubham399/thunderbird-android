@@ -1,0 +1,1 @@
+{"event":"PreCompact","tool":"claude","session_id":"de3d7ded-5cc3-40e3-b0c2-001505a6aed9","at":"2026-12-21T13:55:15Z","branch":"feat/k9-spark-style-look","slug":null,"context_tokens":322753,"output_tokens":105872,"cache_read_tokens":30115439,"cache_creation_tokens":444825,"turns":147,"skills_invoked":["alaan-dev-loop:dev-flow"]}

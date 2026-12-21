@@ -142,6 +142,28 @@ class DefaultAccountDefaultsProviderTest {
     }
 
     @Test
+    fun `applyDefaults should use the given default ringtone`() {
+        // arrange
+        val resourceProvider = mock<CoreResourceProvider> {
+            on { defaultIdentityDescription() } doReturn "Default Identity"
+        }
+        val ringtoneUri = "android.resource://com.example/raw/k9_chime"
+        val testSubject = DefaultAccountDefaultsProvider(
+            resourceProvider = resourceProvider,
+            featureFlagProvider = {
+                FeatureFlagResult.Disabled
+            },
+            defaultRingtoneUri = ringtoneUri,
+        )
+
+        // act
+        val defaultedAccount = testSubject.applyDefaults(createFakeAccount())
+
+        // assert
+        assertThat(defaultedAccount.notificationSettings.ringtone).isEqualTo(ringtoneUri)
+    }
+
+    @Test
     fun `applyOverwrites should return patched account when disabled`() {
         // arrange
         val resourceProvider = mock<CoreResourceProvider> {

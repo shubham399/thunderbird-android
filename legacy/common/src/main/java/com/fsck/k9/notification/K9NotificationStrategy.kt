@@ -1,5 +1,9 @@
 package com.fsck.k9.notification
 
+import net.thunderbird.feature.mail.message.list.focus.isActive
+import net.thunderbird.feature.mail.message.list.focus.FocusModeManager
+import com.fsck.k9.mail.MessageCategoryClassifier
+import com.fsck.k9.mail.MessageCategory
 import net.thunderbird.core.android.common.contact.ContactRepository
 import app.k9mail.legacy.di.DI
 import com.fsck.k9.QuietTimeChecker
@@ -23,9 +27,11 @@ class K9NotificationStrategy(
     private val generalSettingsManager: GeneralSettingsManager,
     private val accountManager: LegacyAccountManager,
     private val logger: Logger,
+    private val focusModeManager: FocusModeManager? = null,
+    private val clock: Clock = Clock.System,
 ) : NotificationStrategy {
 
-    @Suppress("ReturnCount")
+    @Suppress("ReturnCount", "CyclomaticComplexMethod")
     override fun shouldNotifyForMessage(
         accountId: AccountId,
         localFolder: LocalFolder,
@@ -73,6 +79,13 @@ class K9NotificationStrategy(
 
         if (!account.isNotifySelfNewMail && account.isAnIdentity(message.from)) {
             logger.verbose(tag = TAG) { "No notification: Notifications for messages from yourself are disabled" }
+            return false
+        }
+
+        if (focusModeManager?.isActive(clock.now().toEpochMilliseconds()) == true &&
+            MessageCategoryClassifier.classify(message::getHeader, message.from) != MessageCategory.PERSONAL
+        ) {
+            logger.verbose(tag = TAG) { "No notification: Focus mode is on and message is not personal" }
             return false
         }
 
